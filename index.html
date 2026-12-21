@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HQ Sales Offline</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 14px; font-size: 15px; }
+    .bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 6px; background: #f1f3f4; margin-bottom: 12px; font-size: 13px; }
+    label { display: block; margin-top: 10px; font-weight: 600; font-size: 14px; }
+    input, select, button { width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box; font-size: 15px; }
+    button { background: #1a73e8; color: #fff; border: none; border-radius: 6px; margin-top: 14px; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #5f6368; margin-top: 8px; }
+    .hidden { display: none; }
+    .msg { margin-top: 10px; font-size: 13px; font-weight: 600; }
+    .err { color: #c5221f; }
+    .ok { color: #137333; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <span id="netStatus">Checking...</span>
+    <span>Queue: <strong id="queueCount">0</strong></span>
+  </div>
+
+  <form id="saleForm" novalidate>
+    <label>Sale Date / የሽያጭ ቀን * <input type="date" id="saleDate"></label>
+    <label>Warehouse / መጋዘን * <select id="warehouse"></select></label>
+    <label>Item / እቃ *
+      <select id="item"></select>
+      <div id="newItemWrap" class="hidden"><input type="text" id="newItem" placeholder="New item / አዲስ እቃ"></div>
+    </label>
+    <label>Unit / መለኪያ *
+      <select id="unit"></select>
+      <div id="newUnitWrap" class="hidden"><input type="text" id="newUnit" placeholder="New unit / አዲስ መለኪያ"></div>
+    </label>
+    <label>Quantity / የተሸጠ ብዛት * <input type="number" id="qty" step="any" min="0.01"></label>
+    <label>Unit Price (ETB) / የአንድ ዋጋ * <input type="number" id="unitPrice" step="any" min="0"></label>
+    <label>Discount (ETB) / ቅናሽ <input type="number" id="discount" step="any" min="0" value="0"></label>
+    <label>Customer / ደንበኛ <input type="text" id="customer"></label>
+    <label>Payment Type / የክፍያ አይነት <select id="paymentType"></select></label>
+    <button type="submit">Save Sale / ሽያጭ ያስቀምጡ</button>
+    <button type="button" class="secondary" id="syncBtn">Sync Now / አሁን ያመሳስሉ</button>
+    <div class="msg" id="msg"></div>
+  </form>
+
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyAg2mDlICdF3cIyUXWu37SlVZflz3-WXoA5vVXEigVrl_2b76I1_Wo_2VzdSKFYen7/exec';
+    const API_TOKEN = 'W7rGmElkrqTQObtRJhoNcGxKr5IlHpzX';
+    const CACHE_KEY = 'hq_opts_v1';
+    const QUEUE_KEY = 'hq_queue_v1';
+
+    const PAYMENT_LABELS = {
+      'Cash': 'Cash / ጥሬ ገንዘብ',
+      'Credit': 'Credit / ብድር',
+      'Bank Transfer': 'Bank Transfer / የባንክ ዝውውር'
+    };
+
+    const el = id => document.getElementById(id);
+    const getQueue = () => JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+    const setQueue = q => { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); el('queueCount').textContent = q.length; };
+
+    function updateNetStatus() {
+      el('netStatus').textContent = navigator.onLine ? 'Online / መስመር ላይ' : 'Offline (Queued) / ከመስመር ውጭ';
+    }
+
+    function fillSelect(id, arr, map, newLabel) {
+      const opts = arr.map(v => `<option value="${v}">${map && map[v] ? map[v] : v}</option>`);
+      if (newLabel) opts.push(`<option value="__NEW__">${newLabel}</option>`);
+      el(id).innerHTML = opts.join('');
+    }
+
+    function applyOptions(opts) {
+      fillSelect('warehouse', opts.warehouses || ['Addis Ababa', 'Mekelle']);
+      fillSelect('item', opts.items || [], null, '+ Add New Item... / + አዲስ እቃ ያክሉ...');
+      fillSelect('unit', opts.units || ['CTN', 'KG', 'PCS', 'Doz', 'Ton'], null, '+ Add New Unit... / + አዲስ መለኪያ ያክሉ...');
+      fillSelect('paymentType', opts.payments || ['Cash', 'Credit', 'Bank Transfer'], PAYMENT_LABELS);
+    }
+
+    async function refreshOptions() {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) applyOptions(JSON.parse(cached));
+      if (!navigator.onLine) return;
+      try {
+        const res = await fetch(`${WEB_APP_URL}?token=${encodeURIComponent(API_TOKEN)}`);
+        const data = await res.json();
+        if (data.ok) {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+          applyOptions(data);
+        }
+      } catch (_) {}
+    }
+
+    async function syncQueue() {
+      const queue = getQueue();
+      if (!queue.length || !navigator.onLine) return;
+      try {
+        const res = await fetch(`${WEB_APP_URL}?token=${encodeURIComponent(API_TOKEN)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ entries: queue })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          const done = new Set(data.syncedIds || []);
+          const remaining = queue.filter(item => !done.has(item.clientTxId));
+          setQueue(remaining);
+          el('msg').textContent = 'Synced to Sales_Log. / ወደ Sales_Log ተመሳስሏል።';
+          el('msg').className = 'msg ok';
+        }
+      } catch (_) {}
+    }
+
+    el('item').addEventListener('change', () => el('newItemWrap').classList.toggle('hidden', el('item').value !== '__NEW__'));
+    el('unit').addEventListener('change', () => el('newUnitWrap').classList.toggle('hidden', el('unit').value !== '__NEW__'));
+    el('syncBtn').addEventListener('click', syncQueue);
+    window.addEventListener('online', () => { updateNetStatus(); syncQueue(); refreshOptions(); });
+    window.addEventListener('offline', updateNetStatus);
+
+    el('saleForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const finalItem = el('item').value === '__NEW__' ? el('newItem').value.trim() : el('item').value.trim();
+      const finalUnit = el('unit').value === '__NEW__' ? el('newUnit').value.trim() : el('unit').value.trim();
+      const qty = Number(el('qty').value);
+      const price = Number(el('unitPrice').value);
+
+      const missing = [];
+      if (!el('saleDate').value) missing.push('Date / የሽያጭ ቀን');
+      if (!finalItem) missing.push('Item type / እቃ');
+      if (!finalUnit) missing.push('Unit / መለኪያ');
+      if (!el('qty').value || !isFinite(qty) || qty <= 0) missing.push('Quantity / ብዛት');
+      if (el('unitPrice').value === '' || !isFinite(price) || price < 0) missing.push('Unit price / ዋጋ');
+
+      if (missing.length) {
+        el('msg').textContent = 'Missing / የሚጎድሉ፦ ' + missing.join(', ');
+        el('msg').className = 'msg err';
+        return;
+      }
+
+      const entry = {
+        clientTxId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2)),
+        saleDate: el('saleDate').value,
+        warehouse: el('warehouse').value,
+        item: el('item').value,
+        newItem: el('newItem').value.trim(),
+        unit: el('unit').value,
+        newUnit: el('newUnit').value.trim(),
+        qty: el('qty').value,
+        unitPrice: el('unitPrice').value,
+        discount: el('discount').value || '0',
+        customer: el('customer').value.trim(),
+        paymentType: el('paymentType').value
+      };
+
+      const queue = getQueue();
+      queue.push(entry);
+      setQueue(queue);
+
+      el('qty').value = '';
+      el('unitPrice').value = '';
+      el('discount').value = '0';
+      el('customer').value = '';
+      el('newItem').value = '';
+      el('newUnit').value = '';
+      el('newItemWrap').classList.add('hidden');
+      el('newUnitWrap').classList.add('hidden');
+
+      if (navigator.onLine) {
+        await syncQueue();
+      } else {
+        el('msg').textContent = 'Saved offline. Will sync when online. / ከመስመር ውጭ ተቀምጧል።';
+        el('msg').className = 'msg ok';
+      }
+    });
+
+    el('saleDate').valueAsDate = new Date();
+    setQueue(getQueue());
+    updateNetStatus();
+    refreshOptions();
+    syncQueue();
+  </script>
+</body>
+</html>
