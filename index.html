@@ -67,25 +67,17 @@
     }
     .banner {
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
-      padding: 6px 12px 2px;
-      gap: 12px;
-    }
-    .brand-box { display: flex; align-items: center; gap: 10px; }
-    .brand-logo {
-      height: 44px;
-      width: auto;
-      object-fit: contain;
-      background: #fff;
-      border: 1px solid #a0a0a0;
-      padding: 2px;
+      justify-content: center;
+      padding: 10px 12px 6px;
+      text-align: center;
     }
     .banner-title {
-      font-size: 19px;
+      font-size: 28px;
       font-weight: bold;
-      color: #3f4a5a;
-      letter-spacing: 0.4px;
+      color: #0a246a;
+      letter-spacing: 0.6px;
     }
     .top-grid {
       display: grid;
@@ -194,11 +186,8 @@
       </div>
 
       <div class="banner">
-        <div class="brand-box">
-          <img src="Keepup Logo.png" alt="KeepUp Trading Logo" class="brand-logo">
-          <span class="banner-title">Sales voucher</span>
-        </div>
-        <div style="font-size:11px;color:#444;">Voucher #: <strong id="voucherBadge">VN-...</strong></div>
+        <span class="banner-title">Sales voucher</span>
+        <div style="font-size:12px;color:#444;margin-top:2px;">Voucher #: <strong id="voucherBadge">VN-1</strong></div>
       </div>
 
       <div class="top-grid">
@@ -216,7 +205,7 @@
             <input type="text" id="customerId" readonly>
           </div>
           <div class="sub-box">
-            <input type="tel" id="customerPhone" placeholder="Phone number / ስልክ ቁጥር">
+            <input type="tel" id="customerPhone" placeholder="Phone number (e.g. 09...) / ስልክ ቁጥር">
             <input type="text" id="customerTelegram" placeholder="Telegram (@username or phone) / ቴሌግራም">
           </div>
           <div class="row">
@@ -344,6 +333,8 @@
     const API_TOKEN = 'W7rGmElkrqTQObtRJhoNcGxKr5IlHpzX';
     const CACHE_KEY = 'hq_opts_v1';
     const QUEUE_KEY = 'hq_queue_v1';
+    const VN_KEY = 'hq_next_vn_v1';
+    const CUSTOM_CUST_KEY = 'hq_custom_customers_v1';
 
     const CUSTOMERS_RAW = [
       'Haftom', 'Mruts', 'Nebyat', 'Mehari', 'Ataklti', 'Mulat', 'Mohammed',
@@ -374,20 +365,35 @@
     const setQueue = q => { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); el('queueCount').textContent = q.length; };
 
     function makeCustomerId(name) {
-      const clean = String(name || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      let hash = 0;
-      for (let i = 0; i < clean.length; i++) hash = (hash * 31 + clean.charCodeAt(i)) % 9000;
-      return 'CUS-' + String(1000 + hash);
+      const clean = String(name || '').trim();
+      const idx = CUSTOMERS_SORTED.findIndex(c => c.toLowerCase() === clean.toLowerCase());
+      if (idx !== -1) return 'CUS-' + (idx + 1);
+      const custom = JSON.parse(localStorage.getItem(CUSTOM_CUST_KEY) || '[]');
+      if (!clean) return 'CUS-' + (CUSTOMERS_SORTED.length + custom.length + 1);
+      let cIdx = custom.findIndex(c => c.toLowerCase() === clean.toLowerCase());
+      if (cIdx === -1) {
+        custom.push(clean);
+        localStorage.setItem(CUSTOM_CUST_KEY, JSON.stringify(custom));
+        cIdx = custom.length - 1;
+      }
+      return 'CUS-' + (CUSTOMERS_SORTED.length + cIdx + 1);
     }
 
-    function makeVoucherNo() {
-      const d = new Date();
-      return 'VN-' + d.getFullYear().toString().slice(-2)
-        + String(d.getMonth() + 1).padStart(2, '0')
-        + String(d.getDate()).padStart(2, '0') + '-'
-        + String(d.getHours()).padStart(2, '0')
-        + String(d.getMinutes()).padStart(2, '0')
-        + String(d.getSeconds()).padStart(2, '0').slice(-1);
+    function getNextVoucherNo(advance = false) {
+      let n = parseInt(localStorage.getItem(VN_KEY) || '1', 10);
+      if (!isFinite(n) || n < 1) n = 1;
+      const vn = 'VN-' + n;
+      if (advance) localStorage.setItem(VN_KEY, String(n + 1));
+      return vn;
+    }
+
+    function normalizePhoneForTelegram(raw) {
+      const digits = String(raw || '').replace(/[^\d+]/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('+')) return digits;
+      if (digits.startsWith('251')) return '+' + digits;
+      if (digits.startsWith('0') && digits.length === 10) return '+251' + digits.slice(1);
+      return '+' + digits;
     }
 
     function updateNetStatus() {
@@ -531,7 +537,7 @@
         const isCTN = unit === 'CTN';
         const ctnCount = Number(tr.querySelector('.row-ctn').value || 0);
         const boxCount = Number(tr.querySelector('.row-box').value || 0);
-        const qty = isCTN ? ctnCount : Number(tr.querySelector('.row-qty').value || 0);
+        const qty = isCTN ? (ctnCount * boxCount) : Number(tr.querySelector('.row-qty').value || 0);
         const unitPrice = Number(tr.querySelector('.row-price').value || 0);
         const amount = qty * unitPrice;
         return {
@@ -585,7 +591,7 @@
       const lines = rows.map(r => {
         const item = r.item === '__NEW__' ? r.newItem : r.item;
         const unit = r.unit === '__NEW__' ? r.newUnit : r.unit;
-        const qStr = unit === 'CTN' ? `${r.ctnCount} CTN / ${r.boxCount} Box` : `${r.qty} ${unit}`;
+        const qStr = unit === 'CTN' ? `${r.ctnCount} CTN × ${r.boxCount} Box (${r.qty})` : `${r.qty} ${unit}`;
         return `- ${item}: ${qStr} @ ${r.unitPrice} = ${r.amount.toFixed(2)} ETB`;
       }).join('\n');
 
@@ -616,6 +622,18 @@
         if (data.ok) {
           localStorage.setItem(CACHE_KEY, JSON.stringify(data));
           applyOptions(data);
+          if (data.nextVoucherNo) {
+            const match = String(data.nextVoucherNo).match(/^VN-(\d+)$/i);
+            if (match) {
+              const serverNext = parseInt(match[1], 10);
+              const localNext = parseInt(localStorage.getItem(VN_KEY) || '1', 10);
+              if (serverNext >= localNext) {
+                localStorage.setItem(VN_KEY, String(serverNext));
+                el('voucherNo').value = 'VN-' + serverNext;
+                el('voucherBadge').textContent = 'VN-' + serverNext;
+              }
+            }
+          }
         }
       } catch (_) {}
     }
@@ -640,7 +658,7 @@
     }
 
     function resetForm() {
-      const vn = makeVoucherNo();
+      const vn = getNextVoucherNo(false);
       el('voucherNo').value = vn;
       el('voucherBadge').textContent = vn;
       el('saleDate').valueAsDate = new Date();
@@ -682,12 +700,32 @@
     el('syncBtn').addEventListener('click', syncQueue);
     el('tgBtn').addEventListener('click', async () => {
       const text = buildVoucherText();
-      const handle = el('customerTelegram').value.trim().replace(/^@/, '');
-      try { await navigator.clipboard.writeText(text); } catch (_) {}
-      const url = handle
-        ? `https://t.me/${encodeURIComponent(handle)}?text=${encodeURIComponent(text)}`
-        : `https://t.me/share/url?url=&text=${encodeURIComponent(text)}`;
-      window.open(url, '_blank');
+      const rawTg = el('customerTelegram').value.trim();
+      const rawPhone = el('customerPhone').value.trim();
+
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch (_) {}
+
+      let targetUrl = '';
+      if (rawTg.startsWith('@')) {
+        targetUrl = `https://t.me/${encodeURIComponent(rawTg.slice(1))}`;
+      } else if (rawPhone) {
+        const e164 = normalizePhoneForTelegram(rawPhone);
+        targetUrl = `tg://resolve?phone=${encodeURIComponent(e164.replace(/^\+/, ''))}`;
+      } else if (rawTg) {
+        targetUrl = `https://t.me/${encodeURIComponent(rawTg)}`;
+      } else {
+        targetUrl = `https://t.me/share/url?url=&text=${encodeURIComponent(text)}`;
+      }
+
+      window.open(targetUrl, '_blank');
+      el('msg').textContent = copied
+        ? 'Voucher copied to clipboard. Paste (Ctrl+V) in Telegram chat.'
+        : 'Opening Telegram. Copy the voucher details to send.';
+      el('msg').className = 'msg ok';
     });
 
     window.addEventListener('online', () => { updateNetStatus(); syncQueue(); refreshOptions(); });
@@ -717,7 +755,9 @@
         const unit = r.unit === '__NEW__' ? r.newUnit : r.unit;
         if (!item) missing.push(`Row ${idx + 1} Item`);
         if (!unit) missing.push(`Row ${idx + 1} UoM`);
-        if (unit === 'CTN' ? (!r.ctnCount && !r.boxCount) : !(r.qty > 0)) missing.push(`Row ${idx + 1} Qty`);
+        if (unit === 'CTN' ? !(r.ctnCount > 0 && r.boxCount > 0) : !(r.qty > 0)) {
+          missing.push(`Row ${idx + 1} Qty`);
+        }
       });
 
       if (missing.length) {
@@ -773,6 +813,7 @@
         el('msg').textContent = 'Saved offline. Will sync when online. / ከመስመር ውጭ ተቀምጧል።';
         el('msg').className = 'msg ok';
       }
+      getNextVoucherNo(true);
       resetForm();
     });
 
