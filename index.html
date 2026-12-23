@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Receipts — HQ Sales Offline</title>
+  <title>Sales voucher — HQ Sales Offline</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -15,7 +15,7 @@
       padding: 8px;
     }
     .window {
-      max-width: 960px;
+      max-width: 1040px;
       margin: 0 auto;
       background: #e6e4de;
       border: 2px solid #808080;
@@ -47,7 +47,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-width: 58px;
+      min-width: 62px;
       padding: 4px 8px;
       background: #ece9d8;
       border: 1px solid transparent;
@@ -56,10 +56,7 @@
       cursor: pointer;
       color: #000;
     }
-    .tb-btn:hover {
-      border: 1px solid #0a246a;
-      background: #c1d2ee;
-    }
+    .tb-btn:hover { border: 1px solid #0a246a; background: #c1d2ee; }
     .tb-btn .ico { font-size: 15px; line-height: 1.2; }
     .tb-status {
       margin-left: auto;
@@ -70,41 +67,36 @@
     }
     .banner {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
       align-items: center;
-      padding: 4px 12px 2px;
-      font-size: 18px;
+      padding: 6px 12px 2px;
+      gap: 12px;
+    }
+    .brand-box { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid #a0a0a0;
+      padding: 2px;
+    }
+    .banner-title {
+      font-size: 19px;
       font-weight: bold;
-      color: #7a7a7a;
-      letter-spacing: 0.5px;
+      color: #3f4a5a;
+      letter-spacing: 0.4px;
     }
     .top-grid {
       display: grid;
-      grid-template-columns: 1.25fr 1.15fr 0.75fr;
+      grid-template-columns: 1.3fr 1.15fr 0.78fr;
       gap: 8px;
       padding: 6px 10px 10px;
     }
-    @media (max-width: 780px) {
-      .top-grid { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: #f5f4f0;
-      border: 1px solid #808080;
-      padding: 8px;
-    }
-    .row {
-      display: flex;
-      align-items: center;
-      margin-bottom: 5px;
-      gap: 6px;
-    }
-    .row label {
-      width: 115px;
-      flex-shrink: 0;
-      font-size: 11px;
-      font-weight: 600;
-      text-align: right;
-    }
+    @media (max-width: 820px) { .top-grid { grid-template-columns: 1fr; } }
+    .panel { background: #f5f4f0; border: 1px solid #808080; padding: 8px; }
+    .row { display: flex; align-items: center; margin-bottom: 5px; gap: 6px; }
+    .row label { width: 126px; flex-shrink: 0; font-size: 11px; font-weight: 600; text-align: right; }
     input, select {
       font-family: inherit;
       font-size: 12px;
@@ -113,49 +105,20 @@
       background: #fff;
       width: 100%;
     }
+    input[readonly] { background: #ece9d8; color: #333; }
     input:focus, select:focus { outline: 1px solid #0a246a; }
-    .sub-box {
-      margin-left: 121px;
-      display: grid;
-      gap: 3px;
-      margin-bottom: 6px;
-    }
-    @media (max-width: 520px) {
+    .sub-box { margin-left: 132px; display: grid; gap: 3px; margin-bottom: 6px; }
+    @media (max-width: 560px) {
       .row { flex-direction: column; align-items: stretch; gap: 2px; }
       .row label { width: auto; text-align: left; }
       .sub-box { margin-left: 0; }
     }
     .hidden { display: none !important; }
-    .tabs {
-      display: flex;
-      padding: 0 10px;
-      gap: 2px;
-      margin-top: 2px;
-    }
-    .tab {
-      background: #d4d0c8;
-      border: 1px solid #808080;
-      border-bottom: none;
-      padding: 4px 12px;
-      font-size: 11px;
-    }
-    .tab.active {
-      background: #f5f4f0;
-      font-weight: bold;
-      position: relative;
-      top: 1px;
-    }
-    .grid-wrap {
-      margin: 0 10px;
-      border: 1px solid #808080;
-      background: #fff;
-      overflow-x: auto;
-    }
-    table.ledger {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 680px;
-    }
+    .tabs { display: flex; padding: 0 10px; gap: 2px; margin-top: 2px; }
+    .tab { background: #d4d0c8; border: 1px solid #808080; border-bottom: none; padding: 4px 12px; font-size: 11px; }
+    .tab.active { background: #f5f4f0; font-weight: bold; position: relative; top: 1px; }
+    .grid-wrap { margin: 0 10px; border: 1px solid #808080; background: #fff; overflow-x: auto; }
+    table.ledger { width: 100%; border-collapse: collapse; min-width: 820px; }
     table.ledger th {
       background: #ece9d8;
       border: 1px solid #a0a0a0;
@@ -164,44 +127,34 @@
       font-weight: 600;
       text-align: center;
     }
-    table.ledger td {
-      border: 1px solid #c0c0c0;
-      padding: 2px;
-      vertical-align: middle;
-    }
+    table.ledger td { border: 1px solid #c0c0c0; padding: 2px; vertical-align: middle; }
     table.ledger tr.active-row td {
       border-top: 2px solid #d90000;
       border-bottom: 2px solid #d90000;
     }
     table.ledger tr.active-row td:first-child { border-left: 2px solid #d90000; }
     table.ledger tr.active-row td:last-child { border-right: 2px solid #d90000; }
-    table.ledger input, table.ledger select {
-      border: none;
-      padding: 3px 4px;
-    }
-    .ctn-pair {
-      display: flex;
-      gap: 3px;
-      align-items: center;
-    }
-    .ctn-pair input {
-      width: 58px;
-      border: 1px solid #7f9db9;
-      text-align: right;
-    }
+    table.ledger input, table.ledger select { border: 1px solid #d0d7de; padding: 3px 4px; }
+    .ctn-pair { display: flex; gap: 3px; align-items: center; }
+    .ctn-pair input { width: 54px; text-align: right; }
     .num { text-align: right; }
-    .footer-bar {
+    .del-btn {
+      background: #ece9d8;
+      border: 1px solid #808080;
+      cursor: pointer;
+      padding: 2px 6px;
+      font-size: 11px;
+    }
+    .footer-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       padding: 8px 10px;
       border-top: 1px solid #a0a0a0;
       margin-top: 6px;
       background: #ece9d8;
     }
-    @media (max-width: 640px) {
-      .footer-bar { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 720px) { .footer-grid { grid-template-columns: 1fr; } }
     .msg {
       padding: 6px 10px;
       font-weight: bold;
@@ -212,16 +165,10 @@
     }
     .ok { color: #137333; }
     .err { color: #c5221f; }
-    .big-total {
-      font-size: 17px;
-      font-weight: bold;
-      text-align: right;
-      margin-top: 4px;
-      color: #0a246a;
-    }
+    .big-total { font-size: 18px; font-weight: bold; text-align: right; margin-top: 4px; color: #0a246a; }
     @media print {
       body { background: #fff; padding: 0; }
-      .toolbar, .titlebar, .msg, .no-print { display: none !important; }
+      .toolbar, .titlebar, .msg, .no-print, .del-col, .del-btn { display: none !important; }
       .window { border: 1px solid #000; box-shadow: none; max-width: 100%; }
     }
   </style>
@@ -230,12 +177,13 @@
   <form id="saleForm" novalidate>
     <div class="window">
       <div class="titlebar">
-        <span>Receipts — HQ Sales Offline</span>
+        <span>Sales voucher — HQ Sales Offline</span>
         <span>Bilingual (EN / አማ)</span>
       </div>
 
       <div class="toolbar no-print">
         <button type="button" class="tb-btn" id="newBtn"><span class="ico">📄</span>New</button>
+        <button type="button" class="tb-btn" id="addRowBtn"><span class="ico">➕</span>Add Item</button>
         <button type="submit" class="tb-btn"><span class="ico">💾</span>Save</button>
         <button type="button" class="tb-btn" id="printBtn"><span class="ico">🖨️</span>Print PDF</button>
         <button type="button" class="tb-btn" id="tgBtn"><span class="ico">✈️</span>Telegram</button>
@@ -245,13 +193,27 @@
         </div>
       </div>
 
-      <div class="banner">Receipt</div>
+      <div class="banner">
+        <div class="brand-box">
+          <img src="Keepup Logo.png" alt="KeepUp Trading Logo" class="brand-logo">
+          <span class="banner-title">Sales voucher</span>
+        </div>
+        <div style="font-size:11px;color:#444;">Voucher #: <strong id="voucherBadge">VN-...</strong></div>
+      </div>
 
       <div class="top-grid">
         <div class="panel">
           <div class="row">
-            <label for="customer">Customer / ደንበኛ *</label>
-            <input type="text" id="customer" placeholder="Customer name (required)">
+            <label for="customerSelect">Customer / ደንበኛ *</label>
+            <select id="customerSelect"></select>
+          </div>
+          <div class="row hidden" id="otherCustomerWrap">
+            <label for="otherCustomer">New Customer</label>
+            <input type="text" id="otherCustomer" placeholder="Enter new customer name">
+          </div>
+          <div class="row">
+            <label for="customerId">Customer ID</label>
+            <input type="text" id="customerId" readonly>
           </div>
           <div class="sub-box">
             <input type="tel" id="customerPhone" placeholder="Phone number / ስልክ ቁጥር">
@@ -268,8 +230,8 @@
 
         <div class="panel">
           <div class="row">
-            <label for="receiptNo">Receipt #</label>
-            <input type="text" id="receiptNo" readonly>
+            <label for="voucherNo">Voucher #</label>
+            <input type="text" id="voucherNo" readonly>
           </div>
           <div class="row">
             <label for="saleDate">Sale Date / ቀን *</label>
@@ -299,11 +261,17 @@
               <input type="text" id="accountHolder" placeholder="Bank account holder name">
             </div>
           </div>
+          <div id="cashWrap" class="hidden">
+            <div class="row">
+              <label for="recipientName">Recipient / የተቀባይ ስም *</label>
+              <input type="text" id="recipientName" placeholder="Recipient name / የተቀባይ ስም">
+            </div>
+          </div>
         </div>
 
         <div class="panel">
-          <div style="font-size:11px;font-weight:bold;text-align:center;">Receipt Amount (ETB)</div>
-          <div class="big-total" id="displayNet">0.00</div>
+          <div style="font-size:11px;font-weight:bold;text-align:center;">Recipient Amount (ETB)</div>
+          <div class="big-total" id="displayRecipientAmt">0.00</div>
           <hr style="border:none;border-top:1px solid #c0c0c0;margin:8px 0;">
           <div style="font-size:11px;display:flex;justify-content:space-between;">
             <span>Gross:</span><strong id="displayGross">0.00</strong>
@@ -312,73 +280,58 @@
             <span>Discount:</span><strong id="displayDiscount">0.00</strong>
           </div>
           <div style="font-size:11px;display:flex;justify-content:space-between;margin-top:3px;">
-            <span>Commission:</span><strong id="displayComm">0.00</strong>
+            <span>Commission/ኮመሽን:</span><strong id="displayComm">0.00</strong>
           </div>
           <div style="font-size:11px;display:flex;justify-content:space-between;margin-top:3px;">
-            <span>Other Exp:</span><strong id="displayOtherExp">0.00</strong>
+            <span>Other Exp/ሌላ ወጪ:</span><strong id="displayOtherExp">0.00</strong>
           </div>
         </div>
       </div>
 
       <div class="tabs">
-        <div class="tab active">Apply to Revenues / Sales Item</div>
+        <div class="tab active">Apply to Revenues / Sales Items</div>
       </div>
 
       <div class="grid-wrap">
         <table class="ledger">
           <thead>
             <tr>
-              <th style="width:155px;">Quantity / ብዛት *</th>
-              <th style="width:170px;">Item / እቃ *</th>
-              <th style="width:120px;">Unit / መለኪያ *</th>
-              <th style="width:105px;">Unit Price (ETB) *</th>
-              <th style="width:95px;">Discount (ETB)</th>
+              <th style="width:170px;">Quantity / ብዛት *</th>
+              <th style="width:175px;">Item / እቃ *</th>
+              <th style="width:125px;">UoM / መለኪያ *</th>
+              <th style="width:105px;">Unit Price *</th>
               <th style="width:110px;">Amount (ETB)</th>
+              <th class="del-col" style="width:45px;">Del</th>
             </tr>
           </thead>
-          <tbody>
-            <tr class="active-row">
-              <td>
-                <div id="stdQtyWrap">
-                  <input type="number" id="qty" class="num" step="any" min="0.01" placeholder="Qty">
-                </div>
-                <div id="ctnQtyWrap" class="ctn-pair hidden">
-                  <input type="number" id="ctnCount" step="any" min="0" placeholder="CTN" title="Number of CTNs">
-                  <span style="font-size:10px;">CTN</span>
-                  <input type="number" id="boxCount" step="any" min="0" placeholder="Box" title="Number of Boxes">
-                  <span style="font-size:10px;">Box</span>
-                </div>
-              </td>
-              <td>
-                <select id="item"></select>
-                <div id="newItemWrap" class="hidden"><input type="text" id="newItem" placeholder="New item / አዲስ እቃ"></div>
-              </td>
-              <td>
-                <select id="unit"></select>
-                <div id="newUnitWrap" class="hidden"><input type="text" id="newUnit" placeholder="New unit / አዲስ መለኪያ"></div>
-              </td>
-              <td><input type="number" id="unitPrice" class="num" step="any" min="0" placeholder="0.00"></td>
-              <td><input type="number" id="discount" class="num" step="any" min="0" value="0"></td>
-              <td class="num" style="padding-right:6px;font-weight:bold;" id="rowAmount">0.00</td>
-            </tr>
-            <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
-          </tbody>
+          <tbody id="itemsBody"></tbody>
         </table>
       </div>
 
-      <div class="footer-bar">
+      <div class="footer-grid">
         <div class="row" style="margin:0;">
-          <label for="commission" style="width:auto;">Commission (ETB):</label>
+          <label for="discount" style="width:190px;">Discount / ቅናሽ (ETB):</label>
+          <input type="number" id="discount" class="num" step="any" min="0" value="0">
+        </div>
+        <div class="row" style="margin:0;">
+          <label for="commission" style="width:190px;">Commission/ኮመሽን:</label>
           <input type="number" id="commission" class="num" step="any" min="0" value="0">
         </div>
         <div class="row" style="margin:0;">
-          <label for="otherExpense" style="width:auto;">Other Expense (ETB):</label>
+          <label for="otherExpense" style="width:190px;">Other related expense/ሌላ ተዛማጅ ወጪ:</label>
           <input type="number" id="otherExpense" class="num" step="any" min="0" value="0">
         </div>
         <div class="row" style="margin:0;">
-          <label for="staffPin" style="width:auto;">Staff PIN:</label>
-          <input type="password" id="staffPin" inputmode="numeric" placeholder="Optional / PIN">
+          <label for="staffName" style="width:190px;">Staff Name / ሰራተኛ *:</label>
+          <select id="staffName">
+            <option value="Alene">Alene</option>
+            <option value="Muruts">Muruts</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="row hidden" id="otherStaffWrap" style="margin:0;grid-column:1 / -1;">
+          <label for="otherStaffName" style="width:190px;">New Staff Name:</label>
+          <input type="text" id="otherStaffName" placeholder="Register new sales staff name">
         </div>
       </div>
 
@@ -392,23 +345,49 @@
     const CACHE_KEY = 'hq_opts_v1';
     const QUEUE_KEY = 'hq_queue_v1';
 
+    const CUSTOMERS_RAW = [
+      'Haftom', 'Mruts', 'Nebyat', 'Mehari', 'Ataklti', 'Mulat', 'Mohammed',
+      'Aregawi', 'Danial', 'Efrem', 'Mesfin', 'Haire', 'Kidane Grmay', 'Nuredin',
+      'Mehari Alemu', 'Sali', 'Shafi', 'Mubark', 'Shems', 'Abrha Gebru',
+      'Kidane Hailemariam', 'Mulgeta', 'Muzembil', 'Angosom', 'ELAIS',
+      'Geremedihin Hailu', 'Luel', 'Anteneh', 'Gebremedihin', 'Selam',
+      'Tadese', 'tesfamiccheal', 'Muruts', 'Girmay'
+    ];
+    const CUSTOMERS_SORTED = Array.from(new Set(CUSTOMERS_RAW))
+      .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+
     const PAYMENT_LABELS = {
       'Cash': 'Cash / ጥሬ ገንዘብ',
       'Credit': 'Credit / ብድር',
       'Bank Transfer': 'Bank Transfer / የባንክ ዝውውር'
     };
 
+    let cachedOpts = {
+      warehouses: ['Addis Ababa', 'Mekelle', 'Other'],
+      units: ['CTN', 'KG', 'PCS', 'Doz', 'Ton', 'Packet/box'],
+      payments: ['Cash', 'Credit', 'Bank Transfer'],
+      items: []
+    };
+
     const el = id => document.getElementById(id);
     const getQueue = () => JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
     const setQueue = q => { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); el('queueCount').textContent = q.length; };
 
-    function makeReceiptNo() {
+    function makeCustomerId(name) {
+      const clean = String(name || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      let hash = 0;
+      for (let i = 0; i < clean.length; i++) hash = (hash * 31 + clean.charCodeAt(i)) % 9000;
+      return 'CUS-' + String(1000 + hash);
+    }
+
+    function makeVoucherNo() {
       const d = new Date();
-      return 'RCP-' + d.getFullYear().toString().slice(-2)
+      return 'VN-' + d.getFullYear().toString().slice(-2)
         + String(d.getMonth() + 1).padStart(2, '0')
         + String(d.getDate()).padStart(2, '0') + '-'
         + String(d.getHours()).padStart(2, '0')
-        + String(d.getMinutes()).padStart(2, '0');
+        + String(d.getMinutes()).padStart(2, '0')
+        + String(d.getSeconds()).padStart(2, '0').slice(-1);
     }
 
     function updateNetStatus() {
@@ -423,83 +402,207 @@
       el(id).innerHTML = opts.join('');
     }
 
+    function initCustomerDropdown() {
+      const opts = ['<option value="">-- Select Customer --</option>'];
+      CUSTOMERS_SORTED.forEach(name => opts.push(`<option value="${name}">${name}</option>`));
+      opts.push('<option value="__OTHER__">Other / አዲስ ደንበኛ</option>');
+      el('customerSelect').innerHTML = opts.join('');
+      updateCustomerId();
+    }
+
+    function updateCustomerId() {
+      const val = el('customerSelect').value;
+      const isOther = val === '__OTHER__';
+      el('otherCustomerWrap').classList.toggle('hidden', !isOther);
+      if (isOther) {
+        const customName = el('otherCustomer').value.trim();
+        el('customerId').value = customName ? makeCustomerId(customName) : 'CUS-NEW';
+      } else if (val) {
+        el('customerId').value = makeCustomerId(val);
+      } else {
+        el('customerId').value = '';
+      }
+    }
+
+    function populateRowSelects(tr) {
+      const itemSel = tr.querySelector('.row-item');
+      const unitSel = tr.querySelector('.row-unit');
+      const prevItem = itemSel.value;
+      const prevUnit = unitSel.value;
+
+      const itemOpts = ['<option value="">-- Item --</option>'];
+      (cachedOpts.items || []).forEach(v => itemOpts.push(`<option value="${v}">${v}</option>`));
+      itemOpts.push('<option value="__NEW__">+ Add New Item...</option>');
+      itemSel.innerHTML = itemOpts.join('');
+      if (prevItem) itemSel.value = prevItem;
+
+      const unitOpts = (cachedOpts.units || ['CTN', 'KG', 'PCS', 'Doz', 'Ton']).map(v => `<option value="${v}">${v}</option>`);
+      unitOpts.push('<option value="__NEW__">+ Add New UoM...</option>');
+      unitSel.innerHTML = unitOpts.join('');
+      if (prevUnit) unitSel.value = prevUnit;
+    }
+
+    function addLedgerRow() {
+      const tbody = el('itemsBody');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>
+          <div class="std-qty-wrap"><input type="number" class="row-qty num" step="any" min="0.01" placeholder="Qty"></div>
+          <div class="ctn-qty-wrap ctn-pair hidden">
+            <input type="number" class="row-ctn" step="any" min="0" placeholder="CTN">
+            <span style="font-size:10px;">CTN</span>
+            <input type="number" class="row-box" step="any" min="0" placeholder="Box">
+            <span style="font-size:10px;">Box</span>
+          </div>
+        </td>
+        <td>
+          <select class="row-item"></select>
+          <input type="text" class="row-new-item hidden" placeholder="New item / አዲስ እቃ" style="margin-top:2px;">
+        </td>
+        <td>
+          <select class="row-unit"></select>
+          <input type="text" class="row-new-unit hidden" placeholder="New UoM / አዲስ መለኪያ" style="margin-top:2px;">
+        </td>
+        <td><input type="number" class="row-price num" step="any" min="0" placeholder="0.00"></td>
+        <td class="num row-amt" style="padding-right:6px;font-weight:bold;">0.00</td>
+        <td class="del-col" style="text-align:center;"><button type="button" class="del-btn" title="Remove row">✕</button></td>
+      `;
+      tbody.appendChild(tr);
+      populateRowSelects(tr);
+      highlightActiveRows();
+
+      const unitSel = tr.querySelector('.row-unit');
+      const itemSel = tr.querySelector('.row-item');
+      const syncRowUi = () => {
+        const isCTN = unitSel.value === 'CTN';
+        tr.querySelector('.ctn-qty-wrap').classList.toggle('hidden', !isCTN);
+        tr.querySelector('.std-qty-wrap').classList.toggle('hidden', isCTN);
+        tr.querySelector('.row-new-unit').classList.toggle('hidden', unitSel.value !== '__NEW__');
+        tr.querySelector('.row-new-item').classList.toggle('hidden', itemSel.value !== '__NEW__');
+        calcTotals();
+      };
+      unitSel.addEventListener('change', syncRowUi);
+      itemSel.addEventListener('change', syncRowUi);
+      tr.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calcTotals));
+      tr.querySelector('.del-btn').addEventListener('click', () => {
+        if (tbody.children.length > 1) {
+          tr.remove();
+          highlightActiveRows();
+          calcTotals();
+        }
+      });
+    }
+
+    function highlightActiveRows() {
+      const rows = Array.from(el('itemsBody').querySelectorAll('tr'));
+      rows.forEach((r, idx) => r.classList.toggle('active-row', idx === 0));
+    }
+
     function applyOptions(opts) {
-      const wh = (opts.warehouses || ['Addis Ababa', 'Mekelle']).slice();
+      cachedOpts = {
+        warehouses: opts.warehouses || ['Addis Ababa', 'Mekelle', 'Other'],
+        units: opts.units || ['CTN', 'KG', 'PCS', 'Doz', 'Ton'],
+        payments: opts.payments || ['Cash', 'Credit', 'Bank Transfer'],
+        items: opts.items || []
+      };
+      const wh = cachedOpts.warehouses.slice();
       if (!wh.includes('Other')) wh.push('Other');
       fillSelect('warehouse', wh);
-      fillSelect('item', opts.items || [], null, '+ Add New Item... / + አዲስ እቃ ያክሉ...');
-      fillSelect('unit', opts.units || ['CTN', 'KG', 'PCS', 'Doz', 'Ton'], null, '+ Add New Unit... / + አዲስ መለኪያ ያክሉ...');
-      fillSelect('paymentType', opts.payments || ['Cash', 'Credit', 'Bank Transfer'], PAYMENT_LABELS, null, true);
+      fillSelect('paymentType', cachedOpts.payments, PAYMENT_LABELS, null, true);
+      Array.from(el('itemsBody').querySelectorAll('tr')).forEach(populateRowSelects);
       toggleConditionalFields();
       calcTotals();
     }
 
     function toggleConditionalFields() {
-      const isOtherWh = el('warehouse').value === 'Other';
-      el('otherWarehouseWrap').classList.toggle('hidden', !isOtherWh);
-
-      el('newItemWrap').classList.toggle('hidden', el('item').value !== '__NEW__');
-      el('newUnitWrap').classList.toggle('hidden', el('unit').value !== '__NEW__');
-
-      const isCTN = el('unit').value === 'CTN';
-      el('ctnQtyWrap').classList.toggle('hidden', !isCTN);
-      el('stdQtyWrap').classList.toggle('hidden', isCTN);
-
-      const isCash = el('paymentType').value === 'Cash';
-      el('bankWrap').classList.toggle('hidden', !isCash);
-      el('otherBankWrap').classList.toggle('hidden', !isCash || el('bankName').value !== 'Other');
+      el('otherWarehouseWrap').classList.toggle('hidden', el('warehouse').value !== 'Other');
+      const pay = el('paymentType').value;
+      const isBank = pay === 'Bank Transfer';
+      const isCash = pay === 'Cash';
+      el('bankWrap').classList.toggle('hidden', !isBank);
+      el('otherBankWrap').classList.toggle('hidden', !isBank || el('bankName').value !== 'Other');
+      el('cashWrap').classList.toggle('hidden', !isCash);
+      el('otherStaffWrap').classList.toggle('hidden', el('staffName').value !== 'Other');
     }
 
-    function getEffectiveQty() {
-      if (el('unit').value === 'CTN') {
-        return Number(el('ctnCount').value || 0);
-      }
-      return Number(el('qty').value || 0);
+    function collectRows() {
+      return Array.from(el('itemsBody').querySelectorAll('tr')).map(tr => {
+        const unit = tr.querySelector('.row-unit').value;
+        const isCTN = unit === 'CTN';
+        const ctnCount = Number(tr.querySelector('.row-ctn').value || 0);
+        const boxCount = Number(tr.querySelector('.row-box').value || 0);
+        const qty = isCTN ? ctnCount : Number(tr.querySelector('.row-qty').value || 0);
+        const unitPrice = Number(tr.querySelector('.row-price').value || 0);
+        const amount = qty * unitPrice;
+        return {
+          item: tr.querySelector('.row-item').value,
+          newItem: tr.querySelector('.row-new-item').value.trim(),
+          unit,
+          newUnit: tr.querySelector('.row-new-unit').value.trim(),
+          qty,
+          ctnCount: isCTN ? ctnCount : '',
+          boxCount: isCTN ? boxCount : '',
+          unitPrice,
+          amount
+        };
+      });
     }
 
     function calcTotals() {
-      const qty = getEffectiveQty();
-      const price = Number(el('unitPrice').value || 0);
+      const rows = collectRows();
+      const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      rows.forEach((r, i) => {
+        const cell = el('itemsBody').children[i].querySelector('.row-amt');
+        if (cell) cell.textContent = fmt(r.amount);
+      });
+      const gross = rows.reduce((s, r) => s + r.amount, 0);
       const disc = Number(el('discount').value || 0);
       const comm = Number(el('commission').value || 0);
       const oexp = Number(el('otherExpense').value || 0);
-      const gross = qty * price;
-      const net = gross - disc;
-      const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const recipientAmt = gross - disc - comm - oexp;
 
-      el('rowAmount').textContent = fmt(net);
       el('displayGross').textContent = fmt(gross);
       el('displayDiscount').textContent = fmt(disc);
-      el('displayNet').textContent = fmt(net);
       el('displayComm').textContent = fmt(comm);
       el('displayOtherExp').textContent = fmt(oexp);
+      el('displayRecipientAmt').textContent = fmt(recipientAmt);
     }
 
-    function buildReceiptText() {
-      const wh = el('warehouse').value === 'Other' ? el('otherWarehouse').value.trim() : el('warehouse').value;
-      const item = el('item').value === '__NEW__' ? el('newItem').value.trim() : el('item').value;
-      const unit = el('unit').value === '__NEW__' ? el('newUnit').value.trim() : el('unit').value;
-      const qtyText = el('unit').value === 'CTN'
-        ? `${el('ctnCount').value || 0} CTN / ${el('boxCount').value || 0} Box`
-        : `${el('qty').value || 0} ${unit}`;
+    function getCustomerName() {
+      return el('customerSelect').value === '__OTHER__'
+        ? el('otherCustomer').value.trim()
+        : el('customerSelect').value.trim();
+    }
+
+    function getStaffName() {
+      return el('staffName').value === 'Other'
+        ? el('otherStaffName').value.trim()
+        : el('staffName').value.trim();
+    }
+
+    function buildVoucherText() {
+      const rows = collectRows();
+      const lines = rows.map(r => {
+        const item = r.item === '__NEW__' ? r.newItem : r.item;
+        const unit = r.unit === '__NEW__' ? r.newUnit : r.unit;
+        const qStr = unit === 'CTN' ? `${r.ctnCount} CTN / ${r.boxCount} Box` : `${r.qty} ${unit}`;
+        return `- ${item}: ${qStr} @ ${r.unitPrice} = ${r.amount.toFixed(2)} ETB`;
+      }).join('\n');
+
       const pay = el('paymentType').value;
-      const bank = pay === 'Cash'
-        ? `\nBank: ${el('bankName').value === 'Other' ? el('otherBankName').value.trim() : el('bankName').value} (Holder: ${el('accountHolder').value.trim()})`
-        : '';
+      const payDetail = pay === 'Bank Transfer'
+        ? `Bank: ${el('bankName').value === 'Other' ? el('otherBankName').value.trim() : el('bankName').value} (${el('accountHolder').value.trim()})`
+        : pay === 'Cash' ? `Recipient: ${el('recipientName').value.trim()}` : '';
 
       return [
-        `Receipt: ${el('receiptNo').value}`,
+        `Sales voucher: ${el('voucherNo').value}`,
         `Date: ${el('saleDate').value}`,
-        `Warehouse: ${wh}`,
-        `Customer: ${el('customer').value.trim()}`,
-        el('customerPhone').value.trim() ? `Phone: ${el('customerPhone').value.trim()}` : '',
-        `Item: ${item}`,
-        `Qty: ${qtyText}`,
-        `Unit Price: ${el('unitPrice').value || 0} ETB`,
-        `Discount: ${el('discount').value || 0} ETB`,
-        `Net Total: ${el('displayNet').textContent} ETB`,
-        `Payment: ${pay}${bank}`,
-        `Commission: ${el('commission').value || 0} ETB | Other Exp: ${el('otherExpense').value || 0} ETB`
+        `Customer: ${getCustomerName()} (${el('customerId').value})`,
+        `Staff: ${getStaffName()}`,
+        lines,
+        `Discount: ${el('discount').value || 0} | Commission/ኮመሽን: ${el('commission').value || 0} | Other Exp/ሌላ ተዛማጅ ወጪ: ${el('otherExpense').value || 0}`,
+        `Recipient Amount: ${el('displayRecipientAmt').textContent} ETB`,
+        `Payment: ${pay} ${payDetail}`
       ].filter(Boolean).join('\n');
     }
 
@@ -530,53 +633,55 @@
         if (data.ok) {
           const done = new Set(data.syncedIds || []);
           setQueue(queue.filter(item => !done.has(item.clientTxId)));
-          if (data.rejected && data.rejected.length) {
-            el('msg').textContent = `Rejected ${data.rejected.length} entry(s): Invalid or inactive Staff PIN.`;
-            el('msg').className = 'msg err';
-          } else {
-            el('msg').textContent = 'Synced to Sales_Log. / ወደ Sales_Log ተመሳስሏል።';
-            el('msg').className = 'msg ok';
-          }
+          el('msg').textContent = 'Synced to Sales_Log. / ወደ Sales_Log ተመሳስሏል።';
+          el('msg').className = 'msg ok';
         }
       } catch (_) {}
     }
 
     function resetForm() {
-      el('receiptNo').value = makeReceiptNo();
+      const vn = makeVoucherNo();
+      el('voucherNo').value = vn;
+      el('voucherBadge').textContent = vn;
       el('saleDate').valueAsDate = new Date();
-      el('qty').value = '';
-      el('ctnCount').value = '';
-      el('boxCount').value = '';
-      el('unitPrice').value = '';
-      el('discount').value = '0';
-      el('commission').value = '0';
-      el('otherExpense').value = '0';
-      el('customer').value = '';
+      el('customerSelect').value = '';
+      el('otherCustomer').value = '';
+      el('customerId').value = '';
       el('customerPhone').value = '';
       el('customerTelegram').value = '';
       el('otherWarehouse').value = '';
-      el('newItem').value = '';
-      el('newUnit').value = '';
+      el('paymentType').value = '';
       el('accountHolder').value = '';
       el('otherBankName').value = '';
+      el('recipientName').value = '';
+      el('discount').value = '0';
+      el('commission').value = '0';
+      el('otherExpense').value = '0';
+      el('otherStaffName').value = '';
+      el('itemsBody').innerHTML = '';
+      addLedgerRow();
       toggleConditionalFields();
       calcTotals();
-      el('msg').textContent = 'Ready for new receipt.';
+      el('msg').textContent = 'Ready for new sales voucher.';
       el('msg').className = 'msg';
     }
 
-    ['warehouse', 'item', 'unit', 'paymentType', 'bankName'].forEach(id => {
-      el(id).addEventListener('change', () => { toggleConditionalFields(); calcTotals(); });
+    ['customerSelect', 'warehouse', 'paymentType', 'bankName', 'staffName'].forEach(id => {
+      el(id).addEventListener('change', () => {
+        if (id === 'customerSelect') updateCustomerId();
+        toggleConditionalFields();
+        calcTotals();
+      });
     });
-    ['qty', 'ctnCount', 'boxCount', 'unitPrice', 'discount', 'commission', 'otherExpense'].forEach(id => {
-      el(id).addEventListener('input', calcTotals);
-    });
+    el('otherCustomer').addEventListener('input', updateCustomerId);
+    ['discount', 'commission', 'otherExpense'].forEach(id => el(id).addEventListener('input', calcTotals));
 
     el('newBtn').addEventListener('click', resetForm);
+    el('addRowBtn').addEventListener('click', addLedgerRow);
     el('printBtn').addEventListener('click', () => window.print());
     el('syncBtn').addEventListener('click', syncQueue);
     el('tgBtn').addEventListener('click', async () => {
-      const text = buildReceiptText();
+      const text = buildVoucherText();
       const handle = el('customerTelegram').value.trim().replace(/^@/, '');
       try { await navigator.clipboard.writeText(text); } catch (_) {}
       const url = handle
@@ -590,29 +695,30 @@
 
     el('saleForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const isCTN = el('unit').value === 'CTN';
-      const finalItem = el('item').value === '__NEW__' ? el('newItem').value.trim() : el('item').value.trim();
-      const finalUnit = el('unit').value === '__NEW__' ? el('newUnit').value.trim() : el('unit').value.trim();
-      const qty = getEffectiveQty();
-      const price = Number(el('unitPrice').value);
-
+      const customerName = getCustomerName();
+      const staffName = getStaffName();
+      const rows = collectRows();
       const missing = [];
+
       if (!el('saleDate').value) missing.push('Sale Date');
-      if (!el('customer').value.trim()) missing.push('Customer');
+      if (!customerName) missing.push('Customer');
       if (!el('paymentType').value) missing.push('Payment Type');
-      if (el('warehouse').value === 'Other' && !el('otherWarehouse').value.trim()) missing.push('Other Warehouse Name');
-      if (!finalItem) missing.push('Item');
-      if (!finalUnit) missing.push('Unit');
-      if (isCTN) {
-        if (!el('ctnCount').value && !el('boxCount').value) missing.push('CTN or Box quantity');
-      } else {
-        if (!el('qty').value || !isFinite(qty) || qty <= 0) missing.push('Quantity');
+      if (!staffName) missing.push('Staff Name');
+      if (el('warehouse').value === 'Other' && !el('otherWarehouse').value.trim()) missing.push('Other Warehouse');
+      if (el('paymentType').value === 'Bank Transfer') {
+        if (el('bankName').value === 'Other' && !el('otherBankName').value.trim()) missing.push('Other Bank');
+        if (!el('accountHolder').value.trim()) missing.push('Account Holder');
       }
-      if (el('unitPrice').value === '' || !isFinite(price) || price < 0) missing.push('Unit Price');
-      if (el('paymentType').value === 'Cash') {
-        if (el('bankName').value === 'Other' && !el('otherBankName').value.trim()) missing.push('Other Bank Name');
-        if (!el('accountHolder').value.trim()) missing.push('Bank Account Holder Name');
+      if (el('paymentType').value === 'Cash' && !el('recipientName').value.trim()) {
+        missing.push('Recipient name / የተቀባይ ስም');
       }
+      rows.forEach((r, idx) => {
+        const item = r.item === '__NEW__' ? r.newItem : r.item;
+        const unit = r.unit === '__NEW__' ? r.newUnit : r.unit;
+        if (!item) missing.push(`Row ${idx + 1} Item`);
+        if (!unit) missing.push(`Row ${idx + 1} UoM`);
+        if (unit === 'CTN' ? (!r.ctnCount && !r.boxCount) : !(r.qty > 0)) missing.push(`Row ${idx + 1} Qty`);
+      });
 
       if (missing.length) {
         el('msg').textContent = 'Missing required / የሚጎድሉ፦ ' + missing.join(', ');
@@ -620,35 +726,45 @@
         return;
       }
 
-      const entry = {
-        clientTxId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2)),
-        receiptNo: el('receiptNo').value,
-        saleDate: el('saleDate').value,
-        warehouse: el('warehouse').value,
-        otherWarehouse: el('otherWarehouse').value.trim(),
-        item: el('item').value,
-        newItem: el('newItem').value.trim(),
-        unit: el('unit').value,
-        newUnit: el('newUnit').value.trim(),
-        qty: isCTN ? (el('ctnCount').value || '0') : el('qty').value,
-        ctnCount: isCTN ? (el('ctnCount').value || '0') : '',
-        boxCount: isCTN ? (el('boxCount').value || '0') : '',
-        unitPrice: el('unitPrice').value,
-        discount: el('discount').value || '0',
-        commission: el('commission').value || '0',
-        otherExpense: el('otherExpense').value || '0',
-        customer: el('customer').value.trim(),
-        customerPhone: el('customerPhone').value.trim(),
-        customerTelegram: el('customerTelegram').value.trim(),
-        paymentType: el('paymentType').value,
-        bankName: el('paymentType').value === 'Cash' ? el('bankName').value : '',
-        otherBankName: el('otherBankName').value.trim(),
-        accountHolder: el('paymentType').value === 'Cash' ? el('accountHolder').value.trim() : '',
-        staffPin: el('staffPin').value.trim()
-      };
+      const gross = rows.reduce((s, r) => s + r.amount, 0);
+      const disc = Number(el('discount').value || 0);
+      const comm = Number(el('commission').value || 0);
+      const oexp = Number(el('otherExpense').value || 0);
+      const recipientAmt = gross - disc - comm - oexp;
+      const voucherNo = el('voucherNo').value;
+      const groupId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+      const wh = el('warehouse').value === 'Other' ? el('otherWarehouse').value.trim() : el('warehouse').value;
+      const bank = el('bankName').value === 'Other' ? el('otherBankName').value.trim() : el('bankName').value;
 
       const queue = getQueue();
-      queue.push(entry);
+      rows.forEach((r, idx) => {
+        queue.push({
+          clientTxId: `${groupId}-${idx + 1}`,
+          voucherNo,
+          saleDate: el('saleDate').value,
+          warehouse: wh,
+          customer: customerName,
+          customerId: el('customerId').value,
+          customerPhone: el('customerPhone').value.trim(),
+          customerTelegram: el('customerTelegram').value.trim(),
+          staffName,
+          paymentType: el('paymentType').value,
+          bankName: el('paymentType').value === 'Bank Transfer' ? bank : '',
+          accountHolder: el('paymentType').value === 'Bank Transfer' ? el('accountHolder').value.trim() : '',
+          recipientName: el('paymentType').value === 'Cash' ? el('recipientName').value.trim() : '',
+          item: r.item === '__NEW__' ? r.newItem : r.item,
+          unit: r.unit === '__NEW__' ? r.newUnit : r.unit,
+          qty: r.qty,
+          ctnCount: r.ctnCount,
+          boxCount: r.boxCount,
+          unitPrice: r.unitPrice,
+          discount: idx === 0 ? disc : 0,
+          commission: idx === 0 ? comm : 0,
+          otherExpense: idx === 0 ? oexp : 0,
+          gross: r.amount,
+          recipientAmount: idx === 0 ? recipientAmt : r.amount
+        });
+      });
       setQueue(queue);
 
       if (navigator.onLine) {
@@ -660,8 +776,8 @@
       resetForm();
     });
 
-    el('receiptNo').value = makeReceiptNo();
-    el('saleDate').valueAsDate = new Date();
+    initCustomerDropdown();
+    resetForm();
     setQueue(getQueue());
     updateNetStatus();
     refreshOptions();
