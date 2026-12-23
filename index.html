@@ -3,45 +3,387 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HQ Sales Offline</title>
+  <title>Receipts — HQ Sales Offline</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 14px; font-size: 15px; }
-    .bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 6px; background: #f1f3f4; margin-bottom: 12px; font-size: 13px; }
-    label { display: block; margin-top: 10px; font-weight: 600; font-size: 14px; }
-    input, select, button { width: 100%; padding: 10px; margin-top: 4px; box-sizing: border-box; font-size: 15px; }
-    button { background: #1a73e8; color: #fff; border: none; border-radius: 6px; margin-top: 14px; font-weight: 600; cursor: pointer; }
-    button.secondary { background: #5f6368; margin-top: 8px; }
-    .hidden { display: none; }
-    .msg { margin-top: 10px; font-size: 13px; font-weight: 600; }
-    .err { color: #c5221f; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Tahoma, "MS Sans Serif", Arial, sans-serif;
+      font-size: 12px;
+      background: #d4d0c8;
+      color: #000;
+      margin: 0;
+      padding: 8px;
+    }
+    .window {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #e6e4de;
+      border: 2px solid #808080;
+      border-top-color: #fff;
+      border-left-color: #fff;
+      box-shadow: 2px 2px 6px rgba(0,0,0,0.25);
+    }
+    .titlebar {
+      background: linear-gradient(90deg, #0a246a, #a6caf0);
+      color: #fff;
+      padding: 4px 8px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 6px 8px;
+      background: #ece9d8;
+      border-bottom: 1px solid #a0a0a0;
+      align-items: center;
+    }
+    .tb-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      padding: 4px 8px;
+      background: #ece9d8;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      color: #000;
+    }
+    .tb-btn:hover {
+      border: 1px solid #0a246a;
+      background: #c1d2ee;
+    }
+    .tb-btn .ico { font-size: 15px; line-height: 1.2; }
+    .tb-status {
+      margin-left: auto;
+      font-size: 11px;
+      padding: 3px 8px;
+      background: #fff;
+      border: 1px inset #a0a0a0;
+    }
+    .banner {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 4px 12px 2px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #7a7a7a;
+      letter-spacing: 0.5px;
+    }
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1.15fr 0.75fr;
+      gap: 8px;
+      padding: 6px 10px 10px;
+    }
+    @media (max-width: 780px) {
+      .top-grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: #f5f4f0;
+      border: 1px solid #808080;
+      padding: 8px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 5px;
+      gap: 6px;
+    }
+    .row label {
+      width: 115px;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: right;
+    }
+    input, select {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 3px 4px;
+      border: 1px solid #7f9db9;
+      background: #fff;
+      width: 100%;
+    }
+    input:focus, select:focus { outline: 1px solid #0a246a; }
+    .sub-box {
+      margin-left: 121px;
+      display: grid;
+      gap: 3px;
+      margin-bottom: 6px;
+    }
+    @media (max-width: 520px) {
+      .row { flex-direction: column; align-items: stretch; gap: 2px; }
+      .row label { width: auto; text-align: left; }
+      .sub-box { margin-left: 0; }
+    }
+    .hidden { display: none !important; }
+    .tabs {
+      display: flex;
+      padding: 0 10px;
+      gap: 2px;
+      margin-top: 2px;
+    }
+    .tab {
+      background: #d4d0c8;
+      border: 1px solid #808080;
+      border-bottom: none;
+      padding: 4px 12px;
+      font-size: 11px;
+    }
+    .tab.active {
+      background: #f5f4f0;
+      font-weight: bold;
+      position: relative;
+      top: 1px;
+    }
+    .grid-wrap {
+      margin: 0 10px;
+      border: 1px solid #808080;
+      background: #fff;
+      overflow-x: auto;
+    }
+    table.ledger {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+    table.ledger th {
+      background: #ece9d8;
+      border: 1px solid #a0a0a0;
+      padding: 4px 5px;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+    }
+    table.ledger td {
+      border: 1px solid #c0c0c0;
+      padding: 2px;
+      vertical-align: middle;
+    }
+    table.ledger tr.active-row td {
+      border-top: 2px solid #d90000;
+      border-bottom: 2px solid #d90000;
+    }
+    table.ledger tr.active-row td:first-child { border-left: 2px solid #d90000; }
+    table.ledger tr.active-row td:last-child { border-right: 2px solid #d90000; }
+    table.ledger input, table.ledger select {
+      border: none;
+      padding: 3px 4px;
+    }
+    .ctn-pair {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+    }
+    .ctn-pair input {
+      width: 58px;
+      border: 1px solid #7f9db9;
+      text-align: right;
+    }
+    .num { text-align: right; }
+    .footer-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 8px 10px;
+      border-top: 1px solid #a0a0a0;
+      margin-top: 6px;
+      background: #ece9d8;
+    }
+    @media (max-width: 640px) {
+      .footer-bar { grid-template-columns: 1fr; }
+    }
+    .msg {
+      padding: 6px 10px;
+      font-weight: bold;
+      font-size: 12px;
+      border-top: 1px solid #a0a0a0;
+      background: #f5f4f0;
+      min-height: 28px;
+    }
     .ok { color: #137333; }
+    .err { color: #c5221f; }
+    .big-total {
+      font-size: 17px;
+      font-weight: bold;
+      text-align: right;
+      margin-top: 4px;
+      color: #0a246a;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar, .titlebar, .msg, .no-print { display: none !important; }
+      .window { border: 1px solid #000; box-shadow: none; max-width: 100%; }
+    }
   </style>
 </head>
 <body>
-  <div class="bar">
-    <span id="netStatus">Checking...</span>
-    <span>Queue: <strong id="queueCount">0</strong></span>
-  </div>
-
   <form id="saleForm" novalidate>
-    <label>Sale Date / የሽያጭ ቀን * <input type="date" id="saleDate"></label>
-    <label>Warehouse / መጋዘን * <select id="warehouse"></select></label>
-    <label>Item / እቃ *
-      <select id="item"></select>
-      <div id="newItemWrap" class="hidden"><input type="text" id="newItem" placeholder="New item / አዲስ እቃ"></div>
-    </label>
-    <label>Unit / መለኪያ *
-      <select id="unit"></select>
-      <div id="newUnitWrap" class="hidden"><input type="text" id="newUnit" placeholder="New unit / አዲስ መለኪያ"></div>
-    </label>
-    <label>Quantity / የተሸጠ ብዛት * <input type="number" id="qty" step="any" min="0.01"></label>
-    <label>Unit Price (ETB) / የአንድ ዋጋ * <input type="number" id="unitPrice" step="any" min="0"></label>
-    <label>Discount (ETB) / ቅናሽ <input type="number" id="discount" step="any" min="0" value="0"></label>
-    <label>Customer / ደንበኛ <input type="text" id="customer"></label>
-    <label>Payment Type / የክፍያ አይነት <select id="paymentType"></select></label>
-    <button type="submit">Save Sale / ሽያጭ ያስቀምጡ</button>
-    <button type="button" class="secondary" id="syncBtn">Sync Now / አሁን ያመሳስሉ</button>
-    <div class="msg" id="msg"></div>
+    <div class="window">
+      <div class="titlebar">
+        <span>Receipts — HQ Sales Offline</span>
+        <span>Bilingual (EN / አማ)</span>
+      </div>
+
+      <div class="toolbar no-print">
+        <button type="button" class="tb-btn" id="newBtn"><span class="ico">📄</span>New</button>
+        <button type="submit" class="tb-btn"><span class="ico">💾</span>Save</button>
+        <button type="button" class="tb-btn" id="printBtn"><span class="ico">🖨️</span>Print PDF</button>
+        <button type="button" class="tb-btn" id="tgBtn"><span class="ico">✈️</span>Telegram</button>
+        <button type="button" class="tb-btn" id="syncBtn"><span class="ico">🔄</span>Sync Now</button>
+        <div class="tb-status">
+          <span id="netStatus">Checking...</span> | Queue: <strong id="queueCount">0</strong>
+        </div>
+      </div>
+
+      <div class="banner">Receipt</div>
+
+      <div class="top-grid">
+        <div class="panel">
+          <div class="row">
+            <label for="customer">Customer / ደንበኛ *</label>
+            <input type="text" id="customer" placeholder="Customer name (required)">
+          </div>
+          <div class="sub-box">
+            <input type="tel" id="customerPhone" placeholder="Phone number / ስልክ ቁጥር">
+            <input type="text" id="customerTelegram" placeholder="Telegram (@username or phone) / ቴሌግራም">
+          </div>
+          <div class="row">
+            <label for="warehouse">Warehouse / መጋዘን *</label>
+            <select id="warehouse"></select>
+          </div>
+          <div class="sub-box hidden" id="otherWarehouseWrap">
+            <input type="text" id="otherWarehouse" placeholder="Specify store/warehouse name / አዲስ መጋዘን">
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="row">
+            <label for="receiptNo">Receipt #</label>
+            <input type="text" id="receiptNo" readonly>
+          </div>
+          <div class="row">
+            <label for="saleDate">Sale Date / ቀን *</label>
+            <input type="date" id="saleDate">
+          </div>
+          <div class="row">
+            <label for="paymentType">Payment / ክፍያ *</label>
+            <select id="paymentType"></select>
+          </div>
+          <div id="bankWrap" class="hidden">
+            <div class="row">
+              <label for="bankName">Bank / ባንክ *</label>
+              <select id="bankName">
+                <option value="CBE">CBE</option>
+                <option value="WIB">WIB</option>
+                <option value="BOA">BOA</option>
+                <option value="AIB">AIB</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="row hidden" id="otherBankWrap">
+              <label for="otherBankName">Other Bank</label>
+              <input type="text" id="otherBankName" placeholder="Enter bank name">
+            </div>
+            <div class="row">
+              <label for="accountHolder">Acct Holder / ስም *</label>
+              <input type="text" id="accountHolder" placeholder="Bank account holder name">
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="font-size:11px;font-weight:bold;text-align:center;">Receipt Amount (ETB)</div>
+          <div class="big-total" id="displayNet">0.00</div>
+          <hr style="border:none;border-top:1px solid #c0c0c0;margin:8px 0;">
+          <div style="font-size:11px;display:flex;justify-content:space-between;">
+            <span>Gross:</span><strong id="displayGross">0.00</strong>
+          </div>
+          <div style="font-size:11px;display:flex;justify-content:space-between;margin-top:3px;">
+            <span>Discount:</span><strong id="displayDiscount">0.00</strong>
+          </div>
+          <div style="font-size:11px;display:flex;justify-content:space-between;margin-top:3px;">
+            <span>Commission:</span><strong id="displayComm">0.00</strong>
+          </div>
+          <div style="font-size:11px;display:flex;justify-content:space-between;margin-top:3px;">
+            <span>Other Exp:</span><strong id="displayOtherExp">0.00</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active">Apply to Revenues / Sales Item</div>
+      </div>
+
+      <div class="grid-wrap">
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th style="width:155px;">Quantity / ብዛት *</th>
+              <th style="width:170px;">Item / እቃ *</th>
+              <th style="width:120px;">Unit / መለኪያ *</th>
+              <th style="width:105px;">Unit Price (ETB) *</th>
+              <th style="width:95px;">Discount (ETB)</th>
+              <th style="width:110px;">Amount (ETB)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="active-row">
+              <td>
+                <div id="stdQtyWrap">
+                  <input type="number" id="qty" class="num" step="any" min="0.01" placeholder="Qty">
+                </div>
+                <div id="ctnQtyWrap" class="ctn-pair hidden">
+                  <input type="number" id="ctnCount" step="any" min="0" placeholder="CTN" title="Number of CTNs">
+                  <span style="font-size:10px;">CTN</span>
+                  <input type="number" id="boxCount" step="any" min="0" placeholder="Box" title="Number of Boxes">
+                  <span style="font-size:10px;">Box</span>
+                </div>
+              </td>
+              <td>
+                <select id="item"></select>
+                <div id="newItemWrap" class="hidden"><input type="text" id="newItem" placeholder="New item / አዲስ እቃ"></div>
+              </td>
+              <td>
+                <select id="unit"></select>
+                <div id="newUnitWrap" class="hidden"><input type="text" id="newUnit" placeholder="New unit / አዲስ መለኪያ"></div>
+              </td>
+              <td><input type="number" id="unitPrice" class="num" step="any" min="0" placeholder="0.00"></td>
+              <td><input type="number" id="discount" class="num" step="any" min="0" value="0"></td>
+              <td class="num" style="padding-right:6px;font-weight:bold;" id="rowAmount">0.00</td>
+            </tr>
+            <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="footer-bar">
+        <div class="row" style="margin:0;">
+          <label for="commission" style="width:auto;">Commission (ETB):</label>
+          <input type="number" id="commission" class="num" step="any" min="0" value="0">
+        </div>
+        <div class="row" style="margin:0;">
+          <label for="otherExpense" style="width:auto;">Other Expense (ETB):</label>
+          <input type="number" id="otherExpense" class="num" step="any" min="0" value="0">
+        </div>
+        <div class="row" style="margin:0;">
+          <label for="staffPin" style="width:auto;">Staff PIN:</label>
+          <input type="password" id="staffPin" inputmode="numeric" placeholder="Optional / PIN">
+        </div>
+      </div>
+
+      <div class="msg" id="msg">Ready.</div>
+    </div>
   </form>
 
   <script>
@@ -60,21 +402,105 @@
     const getQueue = () => JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
     const setQueue = q => { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); el('queueCount').textContent = q.length; };
 
+    function makeReceiptNo() {
+      const d = new Date();
+      return 'RCP-' + d.getFullYear().toString().slice(-2)
+        + String(d.getMonth() + 1).padStart(2, '0')
+        + String(d.getDate()).padStart(2, '0') + '-'
+        + String(d.getHours()).padStart(2, '0')
+        + String(d.getMinutes()).padStart(2, '0');
+    }
+
     function updateNetStatus() {
       el('netStatus').textContent = navigator.onLine ? 'Online / መስመር ላይ' : 'Offline (Queued) / ከመስመር ውጭ';
     }
 
-    function fillSelect(id, arr, map, newLabel) {
-      const opts = arr.map(v => `<option value="${v}">${map && map[v] ? map[v] : v}</option>`);
+    function fillSelect(id, arr, map, newLabel, includeBlank) {
+      const opts = [];
+      if (includeBlank) opts.push('<option value="">-- Select --</option>');
+      arr.forEach(v => opts.push(`<option value="${v}">${map && map[v] ? map[v] : v}</option>`));
       if (newLabel) opts.push(`<option value="__NEW__">${newLabel}</option>`);
       el(id).innerHTML = opts.join('');
     }
 
     function applyOptions(opts) {
-      fillSelect('warehouse', opts.warehouses || ['Addis Ababa', 'Mekelle']);
+      const wh = (opts.warehouses || ['Addis Ababa', 'Mekelle']).slice();
+      if (!wh.includes('Other')) wh.push('Other');
+      fillSelect('warehouse', wh);
       fillSelect('item', opts.items || [], null, '+ Add New Item... / + አዲስ እቃ ያክሉ...');
       fillSelect('unit', opts.units || ['CTN', 'KG', 'PCS', 'Doz', 'Ton'], null, '+ Add New Unit... / + አዲስ መለኪያ ያክሉ...');
-      fillSelect('paymentType', opts.payments || ['Cash', 'Credit', 'Bank Transfer'], PAYMENT_LABELS);
+      fillSelect('paymentType', opts.payments || ['Cash', 'Credit', 'Bank Transfer'], PAYMENT_LABELS, null, true);
+      toggleConditionalFields();
+      calcTotals();
+    }
+
+    function toggleConditionalFields() {
+      const isOtherWh = el('warehouse').value === 'Other';
+      el('otherWarehouseWrap').classList.toggle('hidden', !isOtherWh);
+
+      el('newItemWrap').classList.toggle('hidden', el('item').value !== '__NEW__');
+      el('newUnitWrap').classList.toggle('hidden', el('unit').value !== '__NEW__');
+
+      const isCTN = el('unit').value === 'CTN';
+      el('ctnQtyWrap').classList.toggle('hidden', !isCTN);
+      el('stdQtyWrap').classList.toggle('hidden', isCTN);
+
+      const isCash = el('paymentType').value === 'Cash';
+      el('bankWrap').classList.toggle('hidden', !isCash);
+      el('otherBankWrap').classList.toggle('hidden', !isCash || el('bankName').value !== 'Other');
+    }
+
+    function getEffectiveQty() {
+      if (el('unit').value === 'CTN') {
+        return Number(el('ctnCount').value || 0);
+      }
+      return Number(el('qty').value || 0);
+    }
+
+    function calcTotals() {
+      const qty = getEffectiveQty();
+      const price = Number(el('unitPrice').value || 0);
+      const disc = Number(el('discount').value || 0);
+      const comm = Number(el('commission').value || 0);
+      const oexp = Number(el('otherExpense').value || 0);
+      const gross = qty * price;
+      const net = gross - disc;
+      const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      el('rowAmount').textContent = fmt(net);
+      el('displayGross').textContent = fmt(gross);
+      el('displayDiscount').textContent = fmt(disc);
+      el('displayNet').textContent = fmt(net);
+      el('displayComm').textContent = fmt(comm);
+      el('displayOtherExp').textContent = fmt(oexp);
+    }
+
+    function buildReceiptText() {
+      const wh = el('warehouse').value === 'Other' ? el('otherWarehouse').value.trim() : el('warehouse').value;
+      const item = el('item').value === '__NEW__' ? el('newItem').value.trim() : el('item').value;
+      const unit = el('unit').value === '__NEW__' ? el('newUnit').value.trim() : el('unit').value;
+      const qtyText = el('unit').value === 'CTN'
+        ? `${el('ctnCount').value || 0} CTN / ${el('boxCount').value || 0} Box`
+        : `${el('qty').value || 0} ${unit}`;
+      const pay = el('paymentType').value;
+      const bank = pay === 'Cash'
+        ? `\nBank: ${el('bankName').value === 'Other' ? el('otherBankName').value.trim() : el('bankName').value} (Holder: ${el('accountHolder').value.trim()})`
+        : '';
+
+      return [
+        `Receipt: ${el('receiptNo').value}`,
+        `Date: ${el('saleDate').value}`,
+        `Warehouse: ${wh}`,
+        `Customer: ${el('customer').value.trim()}`,
+        el('customerPhone').value.trim() ? `Phone: ${el('customerPhone').value.trim()}` : '',
+        `Item: ${item}`,
+        `Qty: ${qtyText}`,
+        `Unit Price: ${el('unitPrice').value || 0} ETB`,
+        `Discount: ${el('discount').value || 0} ETB`,
+        `Net Total: ${el('displayNet').textContent} ETB`,
+        `Payment: ${pay}${bank}`,
+        `Commission: ${el('commission').value || 0} ETB | Other Exp: ${el('otherExpense').value || 0} ETB`
+      ].filter(Boolean).join('\n');
     }
 
     async function refreshOptions() {
@@ -103,67 +529,127 @@
         const data = await res.json();
         if (data.ok) {
           const done = new Set(data.syncedIds || []);
-          const remaining = queue.filter(item => !done.has(item.clientTxId));
-          setQueue(remaining);
-          el('msg').textContent = 'Synced to Sales_Log. / ወደ Sales_Log ተመሳስሏል።';
-          el('msg').className = 'msg ok';
+          setQueue(queue.filter(item => !done.has(item.clientTxId)));
+          if (data.rejected && data.rejected.length) {
+            el('msg').textContent = `Rejected ${data.rejected.length} entry(s): Invalid or inactive Staff PIN.`;
+            el('msg').className = 'msg err';
+          } else {
+            el('msg').textContent = 'Synced to Sales_Log. / ወደ Sales_Log ተመሳስሏል።';
+            el('msg').className = 'msg ok';
+          }
         }
       } catch (_) {}
     }
 
-    el('item').addEventListener('change', () => el('newItemWrap').classList.toggle('hidden', el('item').value !== '__NEW__'));
-    el('unit').addEventListener('change', () => el('newUnitWrap').classList.toggle('hidden', el('unit').value !== '__NEW__'));
+    function resetForm() {
+      el('receiptNo').value = makeReceiptNo();
+      el('saleDate').valueAsDate = new Date();
+      el('qty').value = '';
+      el('ctnCount').value = '';
+      el('boxCount').value = '';
+      el('unitPrice').value = '';
+      el('discount').value = '0';
+      el('commission').value = '0';
+      el('otherExpense').value = '0';
+      el('customer').value = '';
+      el('customerPhone').value = '';
+      el('customerTelegram').value = '';
+      el('otherWarehouse').value = '';
+      el('newItem').value = '';
+      el('newUnit').value = '';
+      el('accountHolder').value = '';
+      el('otherBankName').value = '';
+      toggleConditionalFields();
+      calcTotals();
+      el('msg').textContent = 'Ready for new receipt.';
+      el('msg').className = 'msg';
+    }
+
+    ['warehouse', 'item', 'unit', 'paymentType', 'bankName'].forEach(id => {
+      el(id).addEventListener('change', () => { toggleConditionalFields(); calcTotals(); });
+    });
+    ['qty', 'ctnCount', 'boxCount', 'unitPrice', 'discount', 'commission', 'otherExpense'].forEach(id => {
+      el(id).addEventListener('input', calcTotals);
+    });
+
+    el('newBtn').addEventListener('click', resetForm);
+    el('printBtn').addEventListener('click', () => window.print());
     el('syncBtn').addEventListener('click', syncQueue);
+    el('tgBtn').addEventListener('click', async () => {
+      const text = buildReceiptText();
+      const handle = el('customerTelegram').value.trim().replace(/^@/, '');
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+      const url = handle
+        ? `https://t.me/${encodeURIComponent(handle)}?text=${encodeURIComponent(text)}`
+        : `https://t.me/share/url?url=&text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    });
+
     window.addEventListener('online', () => { updateNetStatus(); syncQueue(); refreshOptions(); });
     window.addEventListener('offline', updateNetStatus);
 
     el('saleForm').addEventListener('submit', async e => {
       e.preventDefault();
+      const isCTN = el('unit').value === 'CTN';
       const finalItem = el('item').value === '__NEW__' ? el('newItem').value.trim() : el('item').value.trim();
       const finalUnit = el('unit').value === '__NEW__' ? el('newUnit').value.trim() : el('unit').value.trim();
-      const qty = Number(el('qty').value);
+      const qty = getEffectiveQty();
       const price = Number(el('unitPrice').value);
 
       const missing = [];
-      if (!el('saleDate').value) missing.push('Date / የሽያጭ ቀን');
-      if (!finalItem) missing.push('Item type / እቃ');
-      if (!finalUnit) missing.push('Unit / መለኪያ');
-      if (!el('qty').value || !isFinite(qty) || qty <= 0) missing.push('Quantity / ብዛት');
-      if (el('unitPrice').value === '' || !isFinite(price) || price < 0) missing.push('Unit price / ዋጋ');
+      if (!el('saleDate').value) missing.push('Sale Date');
+      if (!el('customer').value.trim()) missing.push('Customer');
+      if (!el('paymentType').value) missing.push('Payment Type');
+      if (el('warehouse').value === 'Other' && !el('otherWarehouse').value.trim()) missing.push('Other Warehouse Name');
+      if (!finalItem) missing.push('Item');
+      if (!finalUnit) missing.push('Unit');
+      if (isCTN) {
+        if (!el('ctnCount').value && !el('boxCount').value) missing.push('CTN or Box quantity');
+      } else {
+        if (!el('qty').value || !isFinite(qty) || qty <= 0) missing.push('Quantity');
+      }
+      if (el('unitPrice').value === '' || !isFinite(price) || price < 0) missing.push('Unit Price');
+      if (el('paymentType').value === 'Cash') {
+        if (el('bankName').value === 'Other' && !el('otherBankName').value.trim()) missing.push('Other Bank Name');
+        if (!el('accountHolder').value.trim()) missing.push('Bank Account Holder Name');
+      }
 
       if (missing.length) {
-        el('msg').textContent = 'Missing / የሚጎድሉ፦ ' + missing.join(', ');
+        el('msg').textContent = 'Missing required / የሚጎድሉ፦ ' + missing.join(', ');
         el('msg').className = 'msg err';
         return;
       }
 
       const entry = {
         clientTxId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(36).slice(2)),
+        receiptNo: el('receiptNo').value,
         saleDate: el('saleDate').value,
         warehouse: el('warehouse').value,
+        otherWarehouse: el('otherWarehouse').value.trim(),
         item: el('item').value,
         newItem: el('newItem').value.trim(),
         unit: el('unit').value,
         newUnit: el('newUnit').value.trim(),
-        qty: el('qty').value,
+        qty: isCTN ? (el('ctnCount').value || '0') : el('qty').value,
+        ctnCount: isCTN ? (el('ctnCount').value || '0') : '',
+        boxCount: isCTN ? (el('boxCount').value || '0') : '',
         unitPrice: el('unitPrice').value,
         discount: el('discount').value || '0',
+        commission: el('commission').value || '0',
+        otherExpense: el('otherExpense').value || '0',
         customer: el('customer').value.trim(),
-        paymentType: el('paymentType').value
+        customerPhone: el('customerPhone').value.trim(),
+        customerTelegram: el('customerTelegram').value.trim(),
+        paymentType: el('paymentType').value,
+        bankName: el('paymentType').value === 'Cash' ? el('bankName').value : '',
+        otherBankName: el('otherBankName').value.trim(),
+        accountHolder: el('paymentType').value === 'Cash' ? el('accountHolder').value.trim() : '',
+        staffPin: el('staffPin').value.trim()
       };
 
       const queue = getQueue();
       queue.push(entry);
       setQueue(queue);
-
-      el('qty').value = '';
-      el('unitPrice').value = '';
-      el('discount').value = '0';
-      el('customer').value = '';
-      el('newItem').value = '';
-      el('newUnit').value = '';
-      el('newItemWrap').classList.add('hidden');
-      el('newUnitWrap').classList.add('hidden');
 
       if (navigator.onLine) {
         await syncQueue();
@@ -171,8 +657,10 @@
         el('msg').textContent = 'Saved offline. Will sync when online. / ከመስመር ውጭ ተቀምጧል።';
         el('msg').className = 'msg ok';
       }
+      resetForm();
     });
 
+    el('receiptNo').value = makeReceiptNo();
     el('saleDate').valueAsDate = new Date();
     setQueue(getQueue());
     updateNetStatus();
