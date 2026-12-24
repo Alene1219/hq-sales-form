@@ -446,7 +446,7 @@
   </div>
 
   <script>
-    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzrvMvhtnmBZfkYP_JtgtmqEf5ygUySAwd6zJwRvjlGKlvLaeXwVIRCKxzkHV1ACmZ0/exec'; 
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzrvMvhtnmBZfkYP_JtgtmqEf5ygUySAwd6zJwRvjlGKlvLaeXwVIRCKxzkHV1ACmZ0/exec';
     const API_TOKEN = 'W7rGmElkrqTQObtRJhoNcGxKr5IlHpzX';
     const LOGO_DRIVE_URL = './Keepup%20Logo.png';
     const CACHE_KEY = 'hq_opts_v1';
@@ -491,6 +491,21 @@
     const el = id => document.getElementById(id);
     const getQueue = () => JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
     const setQueue = q => { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); el('queueCount').textContent = q.length; };
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function setMsg(text, kind = '') {
+      const m = el('msg');
+      m.textContent = text;
+      m.className = 'msg' + (kind ? ' ' + kind : '');
+    }
 
     function loadSettings() {
       try {
@@ -588,6 +603,12 @@
       return vn;
     }
 
+    function syncVoucherBadge() {
+      const vn = getNextVoucherNo(false);
+      el('voucherNo').value = vn;
+      el('voucherBadge').textContent = vn;
+    }
+
     function normalizePhoneForTelegram(raw) {
       const digits = String(raw || '').replace(/[^\d+]/g, '');
       if (!digits) return '';
@@ -619,7 +640,7 @@
       const prev = el('customerSelect').value;
       const list = getManagedList('customers');
       const opts = ['<option value="">-- Select Customer / ደንበኛ ይምረጡ --</option>'];
-      list.forEach(entry => opts.push(`<option value="${entry.raw}">${entry.label}</option>`));
+      list.forEach(entry => opts.push(`<option value="${escapeHtml(entry.raw)}">${escapeHtml(entry.label)}</option>`));
       opts.push('<option value="__OTHER__">Other / አዲስ ደንበኛ</option>');
       el('customerSelect').innerHTML = opts.join('');
       if (prev && Array.from(el('customerSelect').options).some(o => o.value === prev)) {
@@ -634,7 +655,7 @@
       const prev = el('staffName').value;
       const list = getManagedList('staff');
       const opts = ['<option value="">-- Select Staff / ሰራተኛ ይምረጡ --</option>'];
-      list.forEach(entry => opts.push(`<option value="${entry.raw}">${entry.label}</option>`));
+      list.forEach(entry => opts.push(`<option value="${escapeHtml(entry.raw)}">${escapeHtml(entry.label)}</option>`));
       opts.push('<option value="Other">Other / አዲስ ሰራተኛ</option>');
       el('staffName').innerHTML = opts.join('');
       if (prev && Array.from(el('staffName').options).some(o => o.value === prev)) {
@@ -648,7 +669,7 @@
       const prev = el('warehouse').value;
       const list = getManagedList('warehouses');
       const opts = ['<option value="">-- Select Warehouse / መጋዘን ይምረጡ --</option>'];
-      list.forEach(entry => opts.push(`<option value="${entry.raw}">${entry.label}</option>`));
+      list.forEach(entry => opts.push(`<option value="${escapeHtml(entry.raw)}">${escapeHtml(entry.label)}</option>`));
       opts.push('<option value="Other">Other / አዲስ መጋዘን</option>');
       el('warehouse').innerHTML = opts.join('');
       if (prev && Array.from(el('warehouse').options).some(o => o.value === prev)) {
@@ -662,7 +683,7 @@
       const prev = el('paymentType').value;
       const arr = cachedOpts.payments || ['Cash', 'Credit', 'Bank Transfer'];
       const opts = ['<option value="">-- Select Payment / ክፍያ ይምረጡ --</option>'];
-      arr.forEach(v => opts.push(`<option value="${v}">${PAYMENT_LABELS[v] || v}</option>`));
+      arr.forEach(v => opts.push(`<option value="${escapeHtml(v)}">${escapeHtml(PAYMENT_LABELS[v] || v)}</option>`));
       el('paymentType').innerHTML = opts.join('');
       if (prev && Array.from(el('paymentType').options).some(o => o.value === prev)) {
         el('paymentType').value = prev;
@@ -679,7 +700,7 @@
 
       const items = getManagedList('items');
       const itemOpts = ['<option value="">-- Item / እቃ --</option>'];
-      items.forEach(entry => itemOpts.push(`<option value="${entry.raw}">${entry.label}</option>`));
+      items.forEach(entry => itemOpts.push(`<option value="${escapeHtml(entry.raw)}">${escapeHtml(entry.label)}</option>`));
       itemOpts.push('<option value="__NEW__">+ Add New Item...</option>');
       itemSel.innerHTML = itemOpts.join('');
       if (prevItem && Array.from(itemSel.options).some(o => o.value === prevItem)) itemSel.value = prevItem;
@@ -687,7 +708,7 @@
 
       const units = getManagedList('units');
       const unitOpts = ['<option value="">-- UoM / መለኪያ --</option>'];
-      units.forEach(entry => unitOpts.push(`<option value="${entry.raw}">${entry.label}</option>`));
+      units.forEach(entry => unitOpts.push(`<option value="${escapeHtml(entry.raw)}">${escapeHtml(entry.label)}</option>`));
       unitOpts.push('<option value="__NEW__">+ Add New UoM...</option>');
       unitSel.innerHTML = unitOpts.join('');
       if (prevUnit && Array.from(unitSel.options).some(o => o.value === prevUnit)) unitSel.value = prevUnit;
@@ -715,6 +736,52 @@
       } else {
         el('customerId').value = '';
       }
+    }
+
+    function toggleConditionalFields() {
+      const wh = el('warehouse').value;
+      el('otherWarehouseWrap').classList.toggle('hidden', wh !== 'Other');
+
+      const pay = el('paymentType').value;
+      const isBank = pay === 'Bank Transfer';
+      const isCash = pay === 'Cash';
+      el('bankWrap').classList.toggle('hidden', !isBank);
+      el('cashWrap').classList.toggle('hidden', !isCash);
+      el('otherBankWrap').classList.toggle('hidden', !(isBank && el('bankName').value === 'Other'));
+
+      el('otherStaffWrap').classList.toggle('hidden', el('staffName').value !== 'Other');
+    }
+
+    function highlightActiveRows() {
+      Array.from(el('itemsBody').querySelectorAll('tr')).forEach((tr, i) => {
+        tr.classList.toggle('active-row', i === 0);
+      });
+    }
+
+    function calcTotals() {
+      let gross = 0;
+      Array.from(el('itemsBody').querySelectorAll('tr')).forEach(tr => {
+        const unit = tr.querySelector('.row-unit').value;
+        const isCTN = unit === 'CTN';
+        const qty = isCTN
+          ? parseNum(tr.querySelector('.row-ctn').value)
+          : parseNum(tr.querySelector('.row-qty').value);
+        const price = parseNum(tr.querySelector('.row-price').value);
+        const amt = qty * price;
+        tr.querySelector('.row-amt').textContent = fmtNum(amt, 2);
+        gross += amt;
+      });
+
+      const discount = parseNum(el('discount').value);
+      const commission = parseNum(el('commission').value);
+      const otherExp = parseNum(el('otherExpense').value);
+      const recipientAmt = gross - discount - commission - otherExp;
+
+      el('displayGross').textContent = fmtNum(gross, 2);
+      el('displayDiscount').textContent = fmtNum(discount, 2);
+      el('displayComm').textContent = fmtNum(commission, 2);
+      el('displayOtherExp').textContent = fmtNum(otherExp, 2);
+      el('displayRecipientAmt').textContent = fmtNum(recipientAmt, 2);
     }
 
     function addLedgerRow() {
@@ -769,14 +836,12 @@
         });
         inp.addEventListener('blur', () => {
           if (inp.classList.contains('row-price')) formatInputWithCommas(inp, 2);
-          if (inp.classList.contains('row-qty') || inp.classList.contains('row-ctn') || inp.classList.contains('row-box')) {
-            formatInputWithCommas(inp, null);
-          }
+          calcTotals();
         });
       });
 
       tr.querySelector('.del-btn').addEventListener('click', () => {
-        if (tbody.children.length > 1) {
+        if (tbody.querySelectorAll('tr').length > 1) {
           tr.remove();
           highlightActiveRows();
           calcTotals();
@@ -784,227 +849,144 @@
       });
     }
 
-    function highlightActiveRows() {
+    function resetForm() {
+      el('saleForm').reset();
+      el('itemsBody').innerHTML = '';
+      addLedgerRow();
+      el('saleDate').value = '';
+      el('customerSelect').value = '';
+      el('warehouse').value = '';
+      el('paymentType').value = '';
+      el('staffName').value = '';
+      el('discount').value = '0.00';
+      el('commission').value = '0.00';
+      el('otherExpense').value = '0.00';
+      updateCustomerId();
+      toggleConditionalFields();
+      syncVoucherBadge();
+      calcTotals();
+      setMsg('Ready. Select Date, Customer, Payment, Warehouse, Staff, and Item details.');
+    }
+
+    function buildEntriesFromForm() {
+      const custSel = el('customerSelect').value;
+      const customer = custSel === '__OTHER__'
+        ? el('otherCustomer').value.trim()
+        : applyNameMap('customers', custSel);
+      const customerId = custSel === '__OTHER__' ? makeCustomerId(customer) : (el('customerId').value || makeCustomerId(customer));
+      const customerPhone = el('customerPhone').value.trim();
+      const customerTelegram = el('customerTelegram').value.trim();
+
+      const whSel = el('warehouse').value;
+      const warehouse = whSel === 'Other'
+        ? el('otherWarehouse').value.trim()
+        : applyNameMap('warehouses', whSel);
+
+      const saleDate = el('saleDate').value;
+      const paymentType = el('paymentType').value;
+      const bankName = paymentType === 'Bank Transfer'
+        ? (el('bankName').value === 'Other' ? el('otherBankName').value.trim() : el('bankName').value)
+        : '';
+      const accountHolder = paymentType === 'Bank Transfer' ? el('accountHolder').value.trim() : '';
+      const recipientName = paymentType === 'Cash' ? el('recipientName').value.trim() : '';
+
+      const staffSel = el('staffName').value;
+      const staffName = staffSel === 'Other'
+        ? el('otherStaffName').value.trim()
+        : applyNameMap('staff', staffSel);
+
+      const discount = parseNum(el('discount').value);
+      const commission = parseNum(el('commission').value);
+      const otherExpense = parseNum(el('otherExpense').value);
+      const voucherNo = el('voucherNo').value || getNextVoucherNo(false);
+
       const rows = Array.from(el('itemsBody').querySelectorAll('tr'));
-      rows.forEach((r, idx) => r.classList.toggle('active-row', idx === 0));
-    }
+      const entries = [];
+      const baseTxId = (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
 
-    function toggleConditionalFields() {
-      el('otherWarehouseWrap').classList.toggle('hidden', el('warehouse').value !== 'Other');
-      const pay = el('paymentType').value;
-      const isBank = pay === 'Bank Transfer';
-      const isCash = pay === 'Cash';
-      el('bankWrap').classList.toggle('hidden', !isBank);
-      el('otherBankWrap').classList.toggle('hidden', !isBank || el('bankName').value !== 'Other');
-      el('cashWrap').classList.toggle('hidden', !isCash);
-      el('otherStaffWrap').classList.toggle('hidden', el('staffName').value !== 'Other');
-    }
-
-    function collectRows() {
-      return Array.from(el('itemsBody').querySelectorAll('tr')).map(tr => {
-        const unit = tr.querySelector('.row-unit').value;
+      rows.forEach((tr, idx) => {
+        const itemSel = tr.querySelector('.row-item').value;
+        const item = itemSel === '__NEW__'
+          ? tr.querySelector('.row-new-item').value.trim()
+          : applyNameMap('items', itemSel);
+        const unitSel = tr.querySelector('.row-unit').value;
+        const unit = unitSel === '__NEW__'
+          ? tr.querySelector('.row-new-unit').value.trim()
+          : applyNameMap('units', unitSel);
         const isCTN = unit === 'CTN';
-        const ctnCount = parseNum(tr.querySelector('.row-ctn').value);
-        const boxCount = parseNum(tr.querySelector('.row-box').value);
-        const qty = isCTN ? (ctnCount * boxCount) : parseNum(tr.querySelector('.row-qty').value);
+        const ctnCount = isCTN ? parseNum(tr.querySelector('.row-ctn').value) : '';
+        const boxCount = isCTN ? parseNum(tr.querySelector('.row-box').value) : '';
+        const qty = isCTN ? parseNum(tr.querySelector('.row-ctn').value) : parseNum(tr.querySelector('.row-qty').value);
         const unitPrice = parseNum(tr.querySelector('.row-price').value);
-        const amount = qty * unitPrice;
-        return {
-          item: tr.querySelector('.row-item').value,
-          newItem: tr.querySelector('.row-new-item').value.trim(),
+        const gross = qty * unitPrice;
+
+        if (!item && qty === 0 && unitPrice === 0) return;
+
+        entries.push({
+          clientTxId: `${baseTxId}-${idx + 1}`,
+          saleDate,
+          voucherNo,
+          warehouse,
+          customerId,
+          customer,
+          customerPhone,
+          customerTelegram,
+          item,
           unit,
-          newUnit: tr.querySelector('.row-new-unit').value.trim(),
+          ctnCount,
+          boxCount,
           qty,
-          ctnCount: isCTN ? ctnCount : '',
-          boxCount: isCTN ? boxCount : '',
           unitPrice,
-          amount
-        };
-      });
-    }
-
-    function calcTotals() {
-      const rows = collectRows();
-      rows.forEach((r, i) => {
-        const cell = el('itemsBody').children[i].querySelector('.row-amt');
-        if (cell) cell.textContent = fmtNum(r.amount, 2);
-      });
-      const gross = rows.reduce((s, r) => s + r.amount, 0);
-      const disc = parseNum(el('discount').value);
-      const comm = parseNum(el('commission').value);
-      const oexp = parseNum(el('otherExpense').value);
-      const recipientAmt = gross - disc - comm - oexp;
-
-      el('displayGross').textContent = fmtNum(gross, 2);
-      el('displayDiscount').textContent = fmtNum(disc, 2);
-      el('displayComm').textContent = fmtNum(comm, 2);
-      el('displayOtherExp').textContent = fmtNum(oexp, 2);
-      el('displayRecipientAmt').textContent = fmtNum(recipientAmt, 2);
-    }
-
-    function getCustomerName() {
-      if (el('customerSelect').value === '__OTHER__') return el('otherCustomer').value.trim();
-      return applyNameMap('customers', el('customerSelect').value.trim());
-    }
-
-    function getStaffName() {
-      if (el('staffName').value === 'Other') return el('otherStaffName').value.trim();
-      return applyNameMap('staff', el('staffName').value.trim());
-    }
-
-    function loadLogoImage() {
-      return new Promise(resolve => {
-        const imgEl = el('brandLogo');
-        if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
-          resolve(imgEl);
-          return;
-        }
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = LOGO_DRIVE_URL;
-      });
-    }
-
-    async function renderVoucherImageBlob() {
-      const logoImg = await loadLogoImage();
-      return new Promise(resolve => {
-        const rows = collectRows();
-        const width = 920;
-        const rowH = 34;
-        const height = 410 + rows.length * rowH;
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, width, height);
-
-        ctx.fillStyle = '#0a246a';
-        ctx.fillRect(0, 0, width, 74);
-        if (logoImg && logoImg.naturalWidth > 0) {
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(14, 7, 76, 60);
-          ctx.drawImage(logoImg, 17, 10, 70, 54);
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 22px Tahoma, Arial, sans-serif';
-          ctx.fillText('SALES VOUCHER', 104, 45);
-        } else {
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 22px Tahoma, Arial, sans-serif';
-          ctx.fillText('SALES VOUCHER', 24, 45);
-        }
-        ctx.font = 'bold 16px Tahoma, Arial, sans-serif';
-        ctx.fillText(el('voucherNo').value, width - 140, 44);
-
-        ctx.fillStyle = '#111111';
-        ctx.font = '14px Tahoma, Arial, sans-serif';
-        const pay = el('paymentType').value;
-        const payDetail = pay === 'Bank Transfer'
-          ? `${pay} — ${el('bankName').value === 'Other' ? el('otherBankName').value.trim() : el('bankName').value} (${el('accountHolder').value.trim()})`
-          : pay === 'Cash' ? `${pay} — Recipient: ${el('recipientName').value.trim()}` : pay;
-
-        const whRaw = el('warehouse').value === 'Other' ? el('otherWarehouse').value.trim() : applyNameMap('warehouses', el('warehouse').value);
-        const metaLeft = [
-          `Customer: ${getCustomerName()} (${el('customerId').value})`,
-          `Phone: ${el('customerPhone').value.trim() || '-'}`,
-          `Telegram: ${el('customerTelegram').value.trim() || '-'}`,
-          `Warehouse: ${whRaw}`
-        ];
-        const metaRight = [
-          `Date: ${el('saleDate').value}`,
-          `Staff: ${getStaffName()}`,
-          `Payment: ${payDetail}`
-        ];
-        metaLeft.forEach((line, i) => ctx.fillText(line, 24, 106 + i * 24));
-        metaRight.forEach((line, i) => ctx.fillText(line, 470, 106 + i * 24));
-
-        const tableTop = 212;
-        ctx.fillStyle = '#ece9d8';
-        ctx.fillRect(24, tableTop, width - 48, 32);
-        ctx.strokeStyle = '#808080';
-        ctx.strokeRect(24, tableTop, width - 48, 32);
-        ctx.fillStyle = '#000000';
-        ctx.font = 'bold 13px Tahoma, Arial, sans-serif';
-        ctx.fillText('Item', 34, tableTop + 21);
-        ctx.fillText('Qty / UoM', 360, tableTop + 21);
-        ctx.textAlign = 'right';
-        ctx.fillText('Unit Price', 690, tableTop + 21);
-        ctx.fillText('Amount (ETB)', width - 34, tableTop + 21);
-        ctx.textAlign = 'left';
-
-        rows.forEach((r, idx) => {
-          const y = tableTop + 32 + idx * rowH;
-          ctx.strokeStyle = '#c0c0c0';
-          ctx.strokeRect(24, y, width - 48, rowH);
-          const item = r.item === '__NEW__' ? r.newItem : applyNameMap('items', r.item);
-          const unit = r.unit === '__NEW__' ? r.newUnit : applyNameMap('units', r.unit);
-          const qStr = unit === 'CTN' ? `${fmtNum(r.ctnCount, 0)} CTN × ${fmtNum(r.boxCount, 0)} Box (${fmtNum(r.qty, 0)})` : `${fmtNum(r.qty, 0)} ${unit}`;
-          ctx.font = '13px Tahoma, Arial, sans-serif';
-          ctx.fillText(item || '-', 34, y + 22);
-          ctx.fillText(qStr, 360, y + 22);
-          ctx.textAlign = 'right';
-          ctx.fillText(fmtNum(r.unitPrice, 2), 690, y + 22);
-          ctx.fillText(fmtNum(r.amount, 2), width - 34, y + 22);
-          ctx.textAlign = 'left';
+          gross,
+          discount: idx === 0 ? discount : 0,
+          commission: idx === 0 ? commission : 0,
+          otherExpense: idx === 0 ? otherExpense : 0,
+          recipientAmount: idx === 0 ? (gross - discount - commission - otherExpense) : gross,
+          paymentType,
+          bankName,
+          accountHolder,
+          recipientName,
+          staffName
         });
-
-        const sumTop = tableTop + 32 + rows.length * rowH + 18;
-        ctx.font = '14px Tahoma, Arial, sans-serif';
-        ctx.fillText(`Gross: ${el('displayGross').textContent} ETB`, 24, sumTop);
-        ctx.fillText(`Discount: ${el('displayDiscount').textContent} ETB`, 24, sumTop + 24);
-        ctx.fillText(`Commission/ኮመሽን: ${el('displayComm').textContent} ETB`, 340, sumTop);
-        ctx.fillText(`Other Exp/ሌላ ተዛማጅ ወጪ: ${el('displayOtherExp').textContent} ETB`, 340, sumTop + 24);
-
-        ctx.font = 'bold 18px Tahoma, Arial, sans-serif';
-        ctx.fillStyle = '#0a246a';
-        ctx.textAlign = 'right';
-        ctx.fillText(`Recipient Amount: ${el('displayRecipientAmt').textContent} ETB`, width - 24, sumTop + 62);
-        ctx.textAlign = 'left';
-
-        canvas.toBlob(blob => resolve(blob), 'image/png');
       });
+
+      return entries;
     }
 
-    async function refreshOptions() {
-      const cached = localStorage.getItem(CACHE_KEY);
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        cachedOpts = Object.assign(cachedOpts, parsed);
-        refreshAllDropdowns();
+    function validateEntries(entries) {
+      if (!el('saleDate').value) return 'Please select Sale Date.';
+      if (!entries.length) return 'Add at least one item row.';
+      const e0 = entries[0];
+      if (!e0.customer) return 'Please select or enter a Customer.';
+      if (!e0.warehouse) return 'Please select a Warehouse.';
+      if (!e0.paymentType) return 'Please select Payment Type.';
+      if (e0.paymentType === 'Bank Transfer' && (!e0.bankName || !e0.accountHolder)) {
+        return 'Please enter Bank Name and Account Holder.';
       }
-      if (!navigator.onLine) return;
-      try {
-        const res = await fetch(`${WEB_APP_URL}?token=${encodeURIComponent(API_TOKEN)}`);
-        const data = await res.json();
-        if (data.ok) {
-          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-          cachedOpts = Object.assign(cachedOpts, data);
-          if (data.formConfig) {
-            settings = Object.assign(loadSettings(), data.formConfig);
-            saveSettings(false);
-          }
-          refreshAllDropdowns();
-          if (data.nextVoucherNo) {
-            const match = String(data.nextVoucherNo).match(/^VN-(\d+)$/i);
-            if (match) {
-              const serverNext = parseInt(match[1], 10);
-              const localNext = parseInt(localStorage.getItem(VN_KEY) || '1', 10);
-              if (serverNext >= localNext) {
-                localStorage.setItem(VN_KEY, String(serverNext));
-                el('voucherNo').value = 'VN-' + serverNext;
-                el('voucherBadge').textContent = 'VN-' + serverNext;
-              }
-            }
-          }
+      if (e0.paymentType === 'Cash' && !e0.recipientName) {
+        return 'Please enter Recipient Name for Cash payment.';
+      }
+      if (!e0.staffName) return 'Please select or enter Staff Name.';
+      for (const e of entries) {
+        if (!e.item || !e.unit || e.qty <= 0 || e.unitPrice <= 0) {
+          return 'Every item row needs Item, UoM, Quantity > 0, and Unit Price > 0.';
         }
-      } catch (_) {}
+      }
+      return '';
     }
 
     async function syncQueue() {
       const queue = getQueue();
-      if (!queue.length || !navigator.onLine) return;
+      if (!queue.length) {
+        setMsg('Queue is empty.', 'ok');
+        return;
+      }
+      if (!navigator.onLine) {
+        setMsg('Offline — entries remain in queue.', 'err');
+        return;
+      }
+
+      setMsg('Syncing queue...', '');
       try {
         const res = await fetch(`${WEB_APP_URL}?token=${encodeURIComponent(API_TOKEN)}`, {
           method: 'POST',
@@ -1012,346 +994,252 @@
           body: JSON.stringify({ entries: queue })
         });
         const data = await res.json();
-        if (data.ok) {
-          const done = new Set(data.syncedIds || []);
-          setQueue(queue.filter(item => !done.has(item.clientTxId)));
-          el('msg').textContent = 'Synced to Sales_Log. / ወደ Sales_Log ተመሳስሏል።';
-          el('msg').className = 'msg ok';
+        if (!data || !data.ok) {
+          setMsg('Sync error: ' + ((data && data.error) || 'Unknown error'), 'err');
+          return;
+        }
+        const synced = new Set(data.syncedIds || []);
+        const remaining = queue.filter(item => !synced.has(item.clientTxId));
+        setQueue(remaining);
+        if (data.nextVoucherNo) {
+          const m = String(data.nextVoucherNo).match(/(\d+)/);
+          if (m) localStorage.setItem(VN_KEY, m[1]);
+          syncVoucherBadge();
+        }
+        if (data.errors && data.errors.length) {
+          setMsg(`Synced ${synced.size}, ${data.errors.length} error(s).`, 'err');
+        } else {
+          setMsg(`Synced ${synced.size} entry(ies) to ${queue[0]?.warehouse || 'workbook'}.`, 'ok');
+        }
+      } catch (err) {
+        setMsg('Network sync failed: ' + err.message, 'err');
+      }
+    }
+
+    async function fetchServerOptions() {
+      if (!navigator.onLine) return;
+      try {
+        const wh = encodeURIComponent(el('warehouse').value || '');
+        const res = await fetch(`${WEB_APP_URL}?token=${encodeURIComponent(API_TOKEN)}&warehouse=${wh}`);
+        const data = await res.json();
+        if (data && data.ok) {
+          cachedOpts = {
+            warehouses: data.warehouses || cachedOpts.warehouses,
+            units: data.units || cachedOpts.units,
+            payments: data.payments || cachedOpts.payments,
+            items: data.items || cachedOpts.items,
+            staff: data.staff || cachedOpts.staff
+          };
+          localStorage.setItem(CACHE_KEY, JSON.stringify(cachedOpts));
+          if (data.nextVoucherNo) {
+            const m = String(data.nextVoucherNo).match(/(\d+)/);
+            if (m) localStorage.setItem(VN_KEY, m[1]);
+          }
+          refreshAllDropdowns();
+          syncVoucherBadge();
         }
       } catch (_) {}
     }
 
-    function resetForm() {
-      const vn = getNextVoucherNo(false);
-      el('voucherNo').value = vn;
-      el('voucherBadge').textContent = vn;
-      el('saleDate').value = '';
-      el('customerSelect').value = '';
-      el('otherCustomer').value = '';
-      el('customerId').value = '';
-      el('customerPhone').value = '';
-      el('customerTelegram').value = '';
-      el('warehouse').value = '';
-      el('otherWarehouse').value = '';
-      el('paymentType').value = '';
-      el('bankName').value = '';
-      el('accountHolder').value = '';
-      el('otherBankName').value = '';
-      el('recipientName').value = '';
-      el('discount').value = '0.00';
-      el('commission').value = '0.00';
-      el('otherExpense').value = '0.00';
-      el('staffName').value = '';
-      el('otherStaffName').value = '';
-      el('itemsBody').innerHTML = '';
-      addLedgerRow();
-      refreshAllDropdowns();
-      calcTotals();
-      el('msg').textContent = 'Ready. Select Date, Customer, Payment, Staff, and Item details.';
-      el('msg').className = 'msg';
-    }
-
-    /* Settings Tab Logic */
     function renderSettingsManager() {
-      const isGeneral = activeListKey === 'general';
-      el('listManagerPanel').classList.toggle('hidden', isGeneral);
-      el('generalSettingsPanel').classList.toggle('hidden', !isGeneral);
-
-      document.querySelectorAll('.settings-subtabs .mini-btn').forEach(btn => {
-        btn.classList.toggle('active-tab-btn', btn.dataset.list === activeListKey);
-      });
-      if (isGeneral) return;
-
-      const labels = {
+      const titles = {
         items: 'Manage Items / እቃዎች',
         customers: 'Manage Customers / ደንበኞች',
         staff: 'Manage Sales Staff / ሰራተኞች',
         units: 'Manage UoM / መለኪያ',
         warehouses: 'Manage Warehouses / መጋዘን'
       };
-      el('listManagerTitle').textContent = labels[activeListKey] || 'Manage List';
+      const isGeneral = activeListKey === 'general';
+      el('listManagerPanel').classList.toggle('hidden', isGeneral);
+      el('generalSettingsPanel').classList.toggle('hidden', !isGeneral);
+      if (isGeneral) return;
 
-      const rows = getManagedList(activeListKey);
-      el('listTableBody').innerHTML = rows.map(entry => `
+      el('listManagerTitle').textContent = titles[activeListKey] || 'Manage List';
+      const activeList = getManagedList(activeListKey);
+      el('listTableBody').innerHTML = activeList.map(entry => `
         <tr>
-          <td>${entry.label}</td>
+          <td>${escapeHtml(entry.label)}</td>
           <td>
             <div class="list-actions">
-              <button type="button" class="mini-btn" onclick="renameEntry('${activeListKey}', '${encodeURIComponent(entry.raw)}')">Rename</button>
-              <button type="button" class="mini-btn" onclick="deleteEntry('${activeListKey}', '${encodeURIComponent(entry.raw)}')">Delete</button>
+              <button type="button" class="mini-btn" data-rename="${escapeHtml(entry.raw)}">Rename</button>
+              <button type="button" class="mini-btn" data-hide="${escapeHtml(entry.raw)}">Hide</button>
             </div>
           </td>
         </tr>
-      `).join('') || '<tr><td colspan="2" class="muted">No active entries.</td></tr>';
+      `).join('');
 
       const hidden = settings.deleted[activeListKey] || [];
-      el('hiddenTableBody').innerHTML = hidden.map(raw => `
+      el('hiddenTableBody').innerHTML = hidden.map(name => `
         <tr>
-          <td>${applyNameMap(activeListKey, raw)}</td>
-          <td><button type="button" class="mini-btn" onclick="restoreEntry('${activeListKey}', '${encodeURIComponent(raw)}')">Restore</button></td>
+          <td>${escapeHtml(applyNameMap(activeListKey, name))}</td>
+          <td><button type="button" class="mini-btn" data-restore="${escapeHtml(name)}">Restore</button></td>
         </tr>
-      `).join('') || '<tr><td colspan="2" class="muted">No hidden entries.</td></tr>';
+      `).join('');
+
+      el('listTableBody').querySelectorAll('[data-rename]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const raw = btn.getAttribute('data-rename');
+          const next = prompt('New name:', applyNameMap(activeListKey, raw));
+          if (!next || !next.trim()) return;
+          settings.renames[activeListKey][raw] = next.trim();
+          saveSettings(true);
+          refreshAllDropdowns();
+          renderSettingsManager();
+        });
+      });
+
+      el('listTableBody').querySelectorAll('[data-hide]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const raw = btn.getAttribute('data-hide');
+          if (!settings.deleted[activeListKey].includes(raw)) settings.deleted[activeListKey].push(raw);
+          saveSettings(true);
+          refreshAllDropdowns();
+          renderSettingsManager();
+        });
+      });
+
+      el('hiddenTableBody').querySelectorAll('[data-restore]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const raw = btn.getAttribute('data-restore');
+          settings.deleted[activeListKey] = (settings.deleted[activeListKey] || []).filter(x => x !== raw);
+          saveSettings(true);
+          refreshAllDropdowns();
+          renderSettingsManager();
+        });
+      });
     }
 
-    window.renameEntry = function(listKey, encodedRaw) {
-      const raw = decodeURIComponent(encodedRaw);
-      const current = applyNameMap(listKey, raw);
-      const next = prompt('Enter new name:', current);
-      if (next === null) return;
-      const clean = next.trim();
-      if (!clean) return;
-      settings.renames[listKey][raw] = clean;
-      saveSettings(true);
-      refreshAllDropdowns();
-      renderSettingsManager();
-      el('msg').textContent = `Updated "${current}" → "${clean}".`;
-      el('msg').className = 'msg ok';
-    };
+    function wireEvents() {
+      el('newBtn').addEventListener('click', resetForm);
+      el('addRowBtn').addEventListener('click', addLedgerRow);
+      el('printBtn').addEventListener('click', () => window.print());
+      el('syncBtn').addEventListener('click', syncQueue);
+      el('settingsBtn').addEventListener('click', () => switchMainTab('settings'));
+      el('tabVoucher').addEventListener('click', () => switchMainTab('voucher'));
+      el('tabSettings').addEventListener('click', () => switchMainTab('settings'));
 
-    window.deleteEntry = function(listKey, encodedRaw) {
-      const raw = decodeURIComponent(encodedRaw);
-      if (!settings.deleted[listKey].includes(raw)) settings.deleted[listKey].push(raw);
-      saveSettings(true);
-      refreshAllDropdowns();
-      renderSettingsManager();
-      el('msg').textContent = `Removed "${applyNameMap(listKey, raw)}" from active dropdowns.`;
-      el('msg').className = 'msg ok';
-    };
-
-    window.restoreEntry = function(listKey, encodedRaw) {
-      const raw = decodeURIComponent(encodedRaw);
-      settings.deleted[listKey] = (settings.deleted[listKey] || []).filter(x => x !== raw);
-      saveSettings(true);
-      refreshAllDropdowns();
-      renderSettingsManager();
-      el('msg').textContent = `Restored "${applyNameMap(listKey, raw)}".`;
-      el('msg').className = 'msg ok';
-    };
-
-    document.querySelectorAll('.settings-subtabs .mini-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeListKey = btn.dataset.list;
-        renderSettingsManager();
+      el('tgBtn').addEventListener('click', () => {
+        const phone = normalizePhoneForTelegram(el('customerPhone').value);
+        const tg = el('customerTelegram').value.trim().replace(/^@/, '');
+        const target = tg ? `https://t.me/${encodeURIComponent(tg)}` : (phone ? `https://t.me/${encodeURIComponent(phone)}` : '');
+        if (!target) {
+          setMsg('Enter a Telegram username or phone number first.', 'err');
+          return;
+        }
+        window.open(target, '_blank', 'noopener');
       });
-    });
 
-    el('addListEntryBtn').addEventListener('click', () => {
-      const val = el('newListEntry').value.trim();
-      if (!val || activeListKey === 'general') return;
-      if (!settings.custom[activeListKey].includes(val)) settings.custom[activeListKey].push(val);
-      settings.deleted[activeListKey] = (settings.deleted[activeListKey] || []).filter(x => x !== val);
-      saveSettings(true);
-      el('newListEntry').value = '';
-      refreshAllDropdowns();
-      renderSettingsManager();
-      el('msg').textContent = `Added "${val}".`;
-      el('msg').className = 'msg ok';
-    });
+      el('customerSelect').addEventListener('change', updateCustomerId);
+      el('otherCustomer').addEventListener('input', updateCustomerId);
+      el('warehouse').addEventListener('change', () => {
+        toggleConditionalFields();
+        fetchServerOptions();
+      });
+      el('paymentType').addEventListener('change', toggleConditionalFields);
+      el('bankName').addEventListener('change', toggleConditionalFields);
+      el('staffName').addEventListener('change', toggleConditionalFields);
 
-    el('strictBlankToggle').addEventListener('change', () => {
-      settings.strictBlank = el('strictBlankToggle').value === 'true';
-      saveSettings(true);
-    });
+      ['discount', 'commission', 'otherExpense'].forEach(id => {
+        el(id).addEventListener('input', () => {
+          formatInputWithCommas(el(id), null);
+          calcTotals();
+        });
+        el(id).addEventListener('blur', () => {
+          formatInputWithCommas(el(id), 2);
+          calcTotals();
+        });
+      });
 
-    el('applyVnBtn').addEventListener('click', () => {
-      const n = parseInt(el('nextVnInput').value, 10);
-      if (!isFinite(n) || n < 1) return;
-      localStorage.setItem(VN_KEY, String(n));
-      el('voucherNo').value = 'VN-' + n;
-      el('voucherBadge').textContent = 'VN-' + n;
-      el('msg').textContent = `Voucher counter set to VN-${n}.`;
-      el('msg').className = 'msg ok';
-    });
+      el('saveBtn').addEventListener('click', async () => {
+        const entries = buildEntriesFromForm();
+        const err = validateEntries(entries);
+        if (err) {
+          setMsg(err, 'err');
+          return;
+        }
+        const q = getQueue().concat(entries);
+        setQueue(q);
+        getNextVoucherNo(true);
+        setMsg(`Saved ${entries.length} row(s) to queue for ${entries[0].warehouse}.`, 'ok');
+        await syncQueue();
+      });
 
-    el('exportConfigBtn').addEventListener('click', () => {
-      el('configJsonBox').value = JSON.stringify(settings, null, 2);
-    });
+      document.querySelectorAll('.settings-subtabs [data-list]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.settings-subtabs [data-list]').forEach(b => b.classList.remove('active-tab-btn'));
+          btn.classList.add('active-tab-btn');
+          activeListKey = btn.getAttribute('data-list');
+          renderSettingsManager();
+        });
+      });
 
-    el('importConfigBtn').addEventListener('click', () => {
-      try {
-        const parsed = JSON.parse(el('configJsonBox').value);
-        settings = Object.assign(loadSettings(), parsed);
+      el('addListEntryBtn').addEventListener('click', () => {
+        const val = el('newListEntry').value.trim();
+        if (!val || activeListKey === 'general') return;
+        settings.custom[activeListKey] = Array.from(new Set([...(settings.custom[activeListKey] || []), val]));
+        el('newListEntry').value = '';
         saveSettings(true);
         refreshAllDropdowns();
         renderSettingsManager();
-        el('msg').textContent = 'Imported settings JSON.';
-        el('msg').className = 'msg ok';
-      } catch (_) {
-        el('msg').textContent = 'Invalid JSON in settings box.';
-        el('msg').className = 'msg err';
-      }
-    });
-
-    el('resetConfigBtn').addEventListener('click', () => {
-      settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
-      saveSettings(true);
-      refreshAllDropdowns();
-      renderSettingsManager();
-      el('msg').textContent = 'Reset all list overrides to defaults.';
-      el('msg').className = 'msg ok';
-    });
-
-    /* Main Events */
-    el('tabVoucher').addEventListener('click', () => switchMainTab('voucher'));
-    el('tabSettings').addEventListener('click', () => switchMainTab('settings'));
-    el('settingsBtn').addEventListener('click', () => {
-      const isHidden = el('settingsView').classList.contains('hidden');
-      switchMainTab(isHidden ? 'settings' : 'voucher');
-    });
-
-    ['customerSelect', 'warehouse', 'paymentType', 'bankName', 'staffName'].forEach(id => {
-      el(id).addEventListener('change', () => {
-        if (id === 'customerSelect') updateCustomerId();
-        toggleConditionalFields();
-        calcTotals();
       });
-    });
-    el('otherCustomer').addEventListener('input', updateCustomerId);
 
-    ['discount', 'commission', 'otherExpense'].forEach(id => {
-      el(id).addEventListener('input', () => {
-        formatInputWithCommas(el(id), null);
-        calcTotals();
+      el('strictBlankToggle').addEventListener('change', () => {
+        settings.strictBlank = el('strictBlankToggle').value === 'true';
+        saveSettings(true);
       });
-      el(id).addEventListener('blur', () => {
-        formatInputWithCommas(el(id), 2);
-        calcTotals();
-      });
-    });
 
-    el('newBtn').addEventListener('click', () => { switchMainTab('voucher'); resetForm(); });
-    el('addRowBtn').addEventListener('click', () => { switchMainTab('voucher'); addLedgerRow(); });
-    el('printBtn').addEventListener('click', () => window.print());
-    el('syncBtn').addEventListener('click', syncQueue);
-    el('saveBtn').addEventListener('click', () => el('saleForm').requestSubmit());
-
-    el('tgBtn').addEventListener('click', async () => {
-      const rawTg = el('customerTelegram').value.trim();
-      const rawPhone = el('customerPhone').value.trim();
-      const vn = el('voucherNo').value || 'voucher';
-      const blob = await renderVoucherImageBlob();
-
-      let copiedImage = false;
-      if (blob && navigator.clipboard && window.ClipboardItem) {
-        try {
-          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-          copiedImage = true;
-        } catch (_) {}
-      }
-
-      if (rawTg.startsWith('@')) {
-        window.location.href = `https://t.me/${encodeURIComponent(rawTg.slice(1))}`;
-      } else if (rawPhone) {
-        const e164 = normalizePhoneForTelegram(rawPhone).replace(/^\+/, '');
-        window.location.href = `tg://resolve?phone=${encodeURIComponent(e164)}`;
-      } else if (rawTg) {
-        window.location.href = `https://t.me/${encodeURIComponent(rawTg)}`;
-      }
-
-      el('msg').textContent = copiedImage
-        ? `Voucher PNG (${vn}) copied to clipboard. Open/paste directly in Telegram chat (no viewer opened).`
-        : `Could not copy PNG automatically on this browser; use Print PDF or save manually.`;
-      el('msg').className = copiedImage ? 'msg ok' : 'msg err';
-    });
-
-    window.addEventListener('online', () => { updateNetStatus(); syncQueue(); refreshOptions(); });
-    window.addEventListener('offline', updateNetStatus);
-
-    el('saleForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      const customerName = getCustomerName();
-      const staffName = getStaffName();
-      const rows = collectRows();
-      const missing = [];
-
-      if (!el('saleDate').value) missing.push('Sale Date');
-      if (!customerName) missing.push('Customer');
-      if (!el('paymentType').value) missing.push('Payment Type');
-      if (!staffName) missing.push('Staff Name');
-      if (!el('warehouse').value) missing.push('Warehouse');
-      if (el('warehouse').value === 'Other' && !el('otherWarehouse').value.trim()) missing.push('Other Warehouse');
-      if (el('paymentType').value === 'Bank Transfer') {
-        if (!el('bankName').value) missing.push('Bank');
-        if (el('bankName').value === 'Other' && !el('otherBankName').value.trim()) missing.push('Other Bank');
-        if (!el('accountHolder').value.trim()) missing.push('Account Holder');
-      }
-      if (el('paymentType').value === 'Cash' && !el('recipientName').value.trim()) {
-        missing.push('Recipient name / የተቀባይ ስም');
-      }
-      rows.forEach((r, idx) => {
-        const item = r.item === '__NEW__' ? r.newItem : r.item;
-        const unit = r.unit === '__NEW__' ? r.newUnit : r.unit;
-        if (!item) missing.push(`Row ${idx + 1} Item`);
-        if (!unit) missing.push(`Row ${idx + 1} UoM`);
-        if (unit === 'CTN' ? !(r.ctnCount > 0 && r.boxCount > 0) : !(r.qty > 0)) {
-          missing.push(`Row ${idx + 1} Qty`);
+      el('applyVnBtn').addEventListener('click', () => {
+        const n = parseInt(el('nextVnInput').value, 10);
+        if (isFinite(n) && n >= 1) {
+          localStorage.setItem(VN_KEY, String(n));
+          syncVoucherBadge();
+          setMsg('Updated next voucher to VN-' + n, 'ok');
         }
       });
 
-      if (missing.length) {
-        el('msg').textContent = 'Missing required / የሚጎድሉ፦ ' + missing.join(', ');
-        el('msg').className = 'msg err';
-        return;
-      }
-
-      const gross = rows.reduce((s, r) => s + r.amount, 0);
-      const disc = parseNum(el('discount').value);
-      const comm = parseNum(el('commission').value);
-      const oexp = parseNum(el('otherExpense').value);
-      const recipientAmt = gross - disc - comm - oexp;
-      const voucherNo = el('voucherNo').value;
-      const groupId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
-      const wh = el('warehouse').value === 'Other'
-        ? el('otherWarehouse').value.trim()
-        : applyNameMap('warehouses', el('warehouse').value);
-      const bank = el('bankName').value === 'Other' ? el('otherBankName').value.trim() : el('bankName').value;
-
-      const queue = getQueue();
-      rows.forEach((r, idx) => {
-        queue.push({
-          clientTxId: `${groupId}-${idx + 1}`,
-          voucherNo,
-          saleDate: el('saleDate').value,
-          warehouse: wh,
-          customer: customerName,
-          customerId: el('customerId').value,
-          customerPhone: el('customerPhone').value.trim(),
-          customerTelegram: el('customerTelegram').value.trim(),
-          staffName,
-          paymentType: el('paymentType').value,
-          bankName: el('paymentType').value === 'Bank Transfer' ? bank : '',
-          accountHolder: el('paymentType').value === 'Bank Transfer' ? el('accountHolder').value.trim() : '',
-          recipientName: el('paymentType').value === 'Cash' ? el('recipientName').value.trim() : '',
-          item: r.item === '__NEW__' ? r.newItem : applyNameMap('items', r.item),
-          unit: r.unit === '__NEW__' ? r.newUnit : applyNameMap('units', r.unit),
-          qty: r.qty,
-          ctnCount: r.ctnCount,
-          boxCount: r.boxCount,
-          unitPrice: r.unitPrice,
-          discount: idx === 0 ? disc : 0,
-          commission: idx === 0 ? comm : 0,
-          otherExpense: idx === 0 ? oexp : 0,
-          gross: r.amount,
-          recipientAmount: idx === 0 ? recipientAmt : r.amount
-        });
+      el('exportConfigBtn').addEventListener('click', () => {
+        el('configJsonBox').value = JSON.stringify(settings, null, 2);
       });
-      setQueue(queue);
 
-      if (navigator.onLine) {
-        await syncQueue();
-      } else {
-        el('msg').textContent = 'Saved offline. Will sync when online. / ከመስመር ውጭ ተቀምጧል።';
-        el('msg').className = 'msg ok';
-      }
-      getNextVoucherNo(true);
+      el('importConfigBtn').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(el('configJsonBox').value);
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(parsed));
+          settings = loadSettings();
+          refreshAllDropdowns();
+          renderSettingsManager();
+          setMsg('Imported settings.', 'ok');
+        } catch (err) {
+          setMsg('Invalid JSON: ' + err.message, 'err');
+        }
+      });
+
+      el('resetConfigBtn').addEventListener('click', () => {
+        settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+        saveSettings(true);
+        refreshAllDropdowns();
+        renderSettingsManager();
+        setMsg('Reset lists and overrides.', 'ok');
+      });
+
+      window.addEventListener('online', () => { updateNetStatus(); syncQueue(); });
+      window.addEventListener('offline', updateNetStatus);
+    }
+
+    (function init() {
+      el('brandLogo').src = LOGO_DRIVE_URL;
+      try {
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        if (cached) cachedOpts = Object.assign(cachedOpts, cached);
+      } catch (_) {}
+      setQueue(getQueue());
+      updateNetStatus();
+      wireEvents();
+      addLedgerRow();
+      refreshAllDropdowns();
       resetForm();
-    });
-
-    resetForm();
-    setQueue(getQueue());
-    updateNetStatus();
-    refreshOptions();
-    syncQueue();
+      fetchServerOptions();
+    })();
   </script>
 </body>
 </html>
