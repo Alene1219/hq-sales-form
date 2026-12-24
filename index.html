@@ -121,14 +121,11 @@
     }
     table.ledger td { border: 1px solid #c0c0c0; padding: 2px; vertical-align: middle; }
     table.ledger tr.active-row td {
-      border-top: 2px solid #d90000;
-      border-bottom: 2px solid #d90000;
+      background: #f9f8f4;
     }
-    table.ledger tr.active-row td:first-child { border-left: 2px solid #d90000; }
-    table.ledger tr.active-row td:last-child { border-right: 2px solid #d90000; }
-    table.ledger input, table.ledger select { border: 1px solid #d0d7de; padding: 3px 4px; }
+    table.ledger input, table.ledger select { border: 1px solid #c0c0c0; padding: 3px 4px; }
     .ctn-pair { display: flex; gap: 3px; align-items: center; }
-    .ctn-pair input { width: 54px; text-align: right; }
+    .ctn-pair input { width: 58px; text-align: right; }
     .num { text-align: right; }
     .del-btn {
       background: #ece9d8;
@@ -285,11 +282,11 @@
         <table class="ledger">
           <thead>
             <tr>
-              <th style="width:170px;">Quantity / ብዛት *</th>
+              <th style="width:175px;">Quantity / ብዛት *</th>
               <th style="width:175px;">Item / እቃ *</th>
               <th style="width:125px;">UoM / መለኪያ *</th>
-              <th style="width:105px;">Unit Price *</th>
-              <th style="width:110px;">Amount (ETB)</th>
+              <th style="width:115px;">Unit Price *</th>
+              <th style="width:120px;">Amount (ETB)</th>
               <th class="del-col" style="width:45px;">Del</th>
             </tr>
           </thead>
@@ -300,15 +297,15 @@
       <div class="footer-grid">
         <div class="row" style="margin:0;">
           <label for="discount" style="width:190px;">Discount / ቅናሽ (ETB):</label>
-          <input type="number" id="discount" class="num" step="any" min="0" value="0">
+          <input type="text" id="discount" class="num money-input" inputmode="decimal" value="0.00">
         </div>
         <div class="row" style="margin:0;">
           <label for="commission" style="width:190px;">Commission/ኮመሽን:</label>
-          <input type="number" id="commission" class="num" step="any" min="0" value="0">
+          <input type="text" id="commission" class="num money-input" inputmode="decimal" value="0.00">
         </div>
         <div class="row" style="margin:0;">
           <label for="otherExpense" style="width:190px;">Other related expense/ሌላ ተዛማጅ ወጪ:</label>
-          <input type="number" id="otherExpense" class="num" step="any" min="0" value="0">
+          <input type="text" id="otherExpense" class="num money-input" inputmode="decimal" value="0.00">
         </div>
         <div class="row" style="margin:0;">
           <label for="staffName" style="width:190px;">Staff Name / ሰራተኛ *:</label>
@@ -363,6 +360,32 @@
     const el = id => document.getElementById(id);
     const getQueue = () => JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
     const setQueue = q => { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); el('queueCount').textContent = q.length; };
+
+    function parseNum(raw) {
+      const n = Number(String(raw || '').replace(/,/g, '').trim());
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function fmtNum(n, decimals = 2) {
+      return Number(n || 0).toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatInputWithCommas(input, decimals = null) {
+      const raw = String(input.value || '').replace(/,/g, '').trim();
+      if (raw === '' || raw === '-') return;
+      const n = Number(raw);
+      if (!Number.isFinite(n)) return;
+      if (decimals === null) {
+        const parts = raw.split('.');
+        const intFmt = Number(parts[0] || 0).toLocaleString('en-US');
+        input.value = parts.length > 1 ? `${intFmt}.${parts[1].slice(0, 4)}` : intFmt;
+      } else {
+        input.value = fmtNum(n, decimals);
+      }
+    }
 
     function makeCustomerId(name) {
       const clean = String(name || '').trim();
@@ -453,11 +476,11 @@
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td>
-          <div class="std-qty-wrap"><input type="number" class="row-qty num" step="any" min="0.01" placeholder="Qty"></div>
+          <div class="std-qty-wrap"><input type="text" class="row-qty num" inputmode="decimal" placeholder="Qty"></div>
           <div class="ctn-qty-wrap ctn-pair hidden">
-            <input type="number" class="row-ctn" step="any" min="0" placeholder="CTN">
+            <input type="text" class="row-ctn" inputmode="decimal" placeholder="CTN">
             <span style="font-size:10px;">CTN</span>
-            <input type="number" class="row-box" step="any" min="0" placeholder="Box">
+            <input type="text" class="row-box" inputmode="decimal" placeholder="Box">
             <span style="font-size:10px;">Box</span>
           </div>
         </td>
@@ -469,7 +492,7 @@
           <select class="row-unit"></select>
           <input type="text" class="row-new-unit hidden" placeholder="New UoM / አዲስ መለኪያ" style="margin-top:2px;">
         </td>
-        <td><input type="number" class="row-price num" step="any" min="0" placeholder="0.00"></td>
+        <td><input type="text" class="row-price num" inputmode="decimal" placeholder="0.00"></td>
         <td class="num row-amt" style="padding-right:6px;font-weight:bold;">0.00</td>
         <td class="del-col" style="text-align:center;"><button type="button" class="del-btn" title="Remove row">✕</button></td>
       `;
@@ -489,7 +512,23 @@
       };
       unitSel.addEventListener('change', syncRowUi);
       itemSel.addEventListener('change', syncRowUi);
-      tr.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calcTotals));
+
+      tr.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          if (inp.classList.contains('row-qty') || inp.classList.contains('row-ctn') ||
+              inp.classList.contains('row-box') || inp.classList.contains('row-price')) {
+            formatInputWithCommas(inp, null);
+          }
+          calcTotals();
+        });
+        inp.addEventListener('blur', () => {
+          if (inp.classList.contains('row-price')) formatInputWithCommas(inp, 2);
+          if (inp.classList.contains('row-qty') || inp.classList.contains('row-ctn') || inp.classList.contains('row-box')) {
+            formatInputWithCommas(inp, null);
+          }
+        });
+      });
+
       tr.querySelector('.del-btn').addEventListener('click', () => {
         if (tbody.children.length > 1) {
           tr.remove();
@@ -535,10 +574,10 @@
       return Array.from(el('itemsBody').querySelectorAll('tr')).map(tr => {
         const unit = tr.querySelector('.row-unit').value;
         const isCTN = unit === 'CTN';
-        const ctnCount = Number(tr.querySelector('.row-ctn').value || 0);
-        const boxCount = Number(tr.querySelector('.row-box').value || 0);
-        const qty = isCTN ? (ctnCount * boxCount) : Number(tr.querySelector('.row-qty').value || 0);
-        const unitPrice = Number(tr.querySelector('.row-price').value || 0);
+        const ctnCount = parseNum(tr.querySelector('.row-ctn').value);
+        const boxCount = parseNum(tr.querySelector('.row-box').value);
+        const qty = isCTN ? (ctnCount * boxCount) : parseNum(tr.querySelector('.row-qty').value);
+        const unitPrice = parseNum(tr.querySelector('.row-price').value);
         const amount = qty * unitPrice;
         return {
           item: tr.querySelector('.row-item').value,
@@ -556,22 +595,21 @@
 
     function calcTotals() {
       const rows = collectRows();
-      const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       rows.forEach((r, i) => {
         const cell = el('itemsBody').children[i].querySelector('.row-amt');
-        if (cell) cell.textContent = fmt(r.amount);
+        if (cell) cell.textContent = fmtNum(r.amount, 2);
       });
       const gross = rows.reduce((s, r) => s + r.amount, 0);
-      const disc = Number(el('discount').value || 0);
-      const comm = Number(el('commission').value || 0);
-      const oexp = Number(el('otherExpense').value || 0);
+      const disc = parseNum(el('discount').value);
+      const comm = parseNum(el('commission').value);
+      const oexp = parseNum(el('otherExpense').value);
       const recipientAmt = gross - disc - comm - oexp;
 
-      el('displayGross').textContent = fmt(gross);
-      el('displayDiscount').textContent = fmt(disc);
-      el('displayComm').textContent = fmt(comm);
-      el('displayOtherExp').textContent = fmt(oexp);
-      el('displayRecipientAmt').textContent = fmt(recipientAmt);
+      el('displayGross').textContent = fmtNum(gross, 2);
+      el('displayDiscount').textContent = fmtNum(disc, 2);
+      el('displayComm').textContent = fmtNum(comm, 2);
+      el('displayOtherExp').textContent = fmtNum(oexp, 2);
+      el('displayRecipientAmt').textContent = fmtNum(recipientAmt, 2);
     }
 
     function getCustomerName() {
@@ -586,30 +624,95 @@
         : el('staffName').value.trim();
     }
 
-    function buildVoucherText() {
-      const rows = collectRows();
-      const lines = rows.map(r => {
-        const item = r.item === '__NEW__' ? r.newItem : r.item;
-        const unit = r.unit === '__NEW__' ? r.newUnit : r.unit;
-        const qStr = unit === 'CTN' ? `${r.ctnCount} CTN × ${r.boxCount} Box (${r.qty})` : `${r.qty} ${unit}`;
-        return `- ${item}: ${qStr} @ ${r.unitPrice} = ${r.amount.toFixed(2)} ETB`;
-      }).join('\n');
+    function renderVoucherImageBlob() {
+      return new Promise(resolve => {
+        const rows = collectRows();
+        const width = 920;
+        const rowH = 34;
+        const height = 390 + rows.length * rowH;
 
-      const pay = el('paymentType').value;
-      const payDetail = pay === 'Bank Transfer'
-        ? `Bank: ${el('bankName').value === 'Other' ? el('otherBankName').value.trim() : el('bankName').value} (${el('accountHolder').value.trim()})`
-        : pay === 'Cash' ? `Recipient: ${el('recipientName').value.trim()}` : '';
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
 
-      return [
-        `Sales voucher: ${el('voucherNo').value}`,
-        `Date: ${el('saleDate').value}`,
-        `Customer: ${getCustomerName()} (${el('customerId').value})`,
-        `Staff: ${getStaffName()}`,
-        lines,
-        `Discount: ${el('discount').value || 0} | Commission/ኮመሽን: ${el('commission').value || 0} | Other Exp/ሌላ ተዛማጅ ወጪ: ${el('otherExpense').value || 0}`,
-        `Recipient Amount: ${el('displayRecipientAmt').textContent} ETB`,
-        `Payment: ${pay} ${payDetail}`
-      ].filter(Boolean).join('\n');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.fillStyle = '#0a246a';
+        ctx.fillRect(0, 0, width, 54);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 22px Tahoma, Arial, sans-serif';
+        ctx.fillText('SALES VOUCHER', 24, 35);
+        ctx.font = 'bold 16px Tahoma, Arial, sans-serif';
+        ctx.fillText(el('voucherNo').value, width - 140, 34);
+
+        ctx.fillStyle = '#111111';
+        ctx.font = '14px Tahoma, Arial, sans-serif';
+        const pay = el('paymentType').value;
+        const payDetail = pay === 'Bank Transfer'
+          ? `${pay} — ${el('bankName').value === 'Other' ? el('otherBankName').value.trim() : el('bankName').value} (${el('accountHolder').value.trim()})`
+          : pay === 'Cash' ? `${pay} — Recipient: ${el('recipientName').value.trim()}` : pay;
+
+        const metaLeft = [
+          `Customer: ${getCustomerName()} (${el('customerId').value})`,
+          `Phone: ${el('customerPhone').value.trim() || '-'}`,
+          `Telegram: ${el('customerTelegram').value.trim() || '-'}`,
+          `Warehouse: ${el('warehouse').value === 'Other' ? el('otherWarehouse').value.trim() : el('warehouse').value}`
+        ];
+        const metaRight = [
+          `Date: ${el('saleDate').value}`,
+          `Staff: ${getStaffName()}`,
+          `Payment: ${payDetail}`
+        ];
+        metaLeft.forEach((line, i) => ctx.fillText(line, 24, 88 + i * 24));
+        metaRight.forEach((line, i) => ctx.fillText(line, 470, 88 + i * 24));
+
+        const tableTop = 195;
+        ctx.fillStyle = '#ece9d8';
+        ctx.fillRect(24, tableTop, width - 48, 32);
+        ctx.strokeStyle = '#808080';
+        ctx.strokeRect(24, tableTop, width - 48, 32);
+        ctx.fillStyle = '#000000';
+        ctx.font = 'bold 13px Tahoma, Arial, sans-serif';
+        ctx.fillText('Item', 34, tableTop + 21);
+        ctx.fillText('Qty / UoM', 360, tableTop + 21);
+        ctx.textAlign = 'right';
+        ctx.fillText('Unit Price', 690, tableTop + 21);
+        ctx.fillText('Amount (ETB)', width - 34, tableTop + 21);
+        ctx.textAlign = 'left';
+
+        rows.forEach((r, idx) => {
+          const y = tableTop + 32 + idx * rowH;
+          ctx.strokeStyle = '#c0c0c0';
+          ctx.strokeRect(24, y, width - 48, rowH);
+          const item = r.item === '__NEW__' ? r.newItem : r.item;
+          const unit = r.unit === '__NEW__' ? r.newUnit : r.unit;
+          const qStr = unit === 'CTN' ? `${fmtNum(r.ctnCount, 0)} CTN × ${fmtNum(r.boxCount, 0)} Box (${fmtNum(r.qty, 0)})` : `${fmtNum(r.qty, 0)} ${unit}`;
+          ctx.font = '13px Tahoma, Arial, sans-serif';
+          ctx.fillText(item || '-', 34, y + 22);
+          ctx.fillText(qStr, 360, y + 22);
+          ctx.textAlign = 'right';
+          ctx.fillText(fmtNum(r.unitPrice, 2), 690, y + 22);
+          ctx.fillText(fmtNum(r.amount, 2), width - 34, y + 22);
+          ctx.textAlign = 'left';
+        });
+
+        const sumTop = tableTop + 32 + rows.length * rowH + 18;
+        ctx.font = '14px Tahoma, Arial, sans-serif';
+        ctx.fillText(`Gross: ${el('displayGross').textContent} ETB`, 24, sumTop);
+        ctx.fillText(`Discount: ${el('displayDiscount').textContent} ETB`, 24, sumTop + 24);
+        ctx.fillText(`Commission/ኮመሽን: ${el('displayComm').textContent} ETB`, 340, sumTop);
+        ctx.fillText(`Other Exp/ሌላ ተዛማጅ ወጪ: ${el('displayOtherExp').textContent} ETB`, 340, sumTop + 24);
+
+        ctx.font = 'bold 18px Tahoma, Arial, sans-serif';
+        ctx.fillStyle = '#0a246a';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Recipient Amount: ${el('displayRecipientAmt').textContent} ETB`, width - 24, sumTop + 62);
+        ctx.textAlign = 'left';
+
+        canvas.toBlob(blob => resolve(blob), 'image/png');
+      });
     }
 
     async function refreshOptions() {
@@ -672,9 +775,9 @@
       el('accountHolder').value = '';
       el('otherBankName').value = '';
       el('recipientName').value = '';
-      el('discount').value = '0';
-      el('commission').value = '0';
-      el('otherExpense').value = '0';
+      el('discount').value = '0.00';
+      el('commission').value = '0.00';
+      el('otherExpense').value = '0.00';
       el('otherStaffName').value = '';
       el('itemsBody').innerHTML = '';
       addLedgerRow();
@@ -692,22 +795,47 @@
       });
     });
     el('otherCustomer').addEventListener('input', updateCustomerId);
-    ['discount', 'commission', 'otherExpense'].forEach(id => el(id).addEventListener('input', calcTotals));
+
+    ['discount', 'commission', 'otherExpense'].forEach(id => {
+      el(id).addEventListener('input', () => {
+        formatInputWithCommas(el(id), null);
+        calcTotals();
+      });
+      el(id).addEventListener('blur', () => {
+        formatInputWithCommas(el(id), 2);
+        calcTotals();
+      });
+    });
 
     el('newBtn').addEventListener('click', resetForm);
     el('addRowBtn').addEventListener('click', addLedgerRow);
     el('printBtn').addEventListener('click', () => window.print());
     el('syncBtn').addEventListener('click', syncQueue);
+
     el('tgBtn').addEventListener('click', async () => {
-      const text = buildVoucherText();
       const rawTg = el('customerTelegram').value.trim();
       const rawPhone = el('customerPhone').value.trim();
+      const vn = el('voucherNo').value || 'voucher';
+      const blob = await renderVoucherImageBlob();
 
-      let copied = false;
-      try {
-        await navigator.clipboard.writeText(text);
-        copied = true;
-      } catch (_) {}
+      let copiedImage = false;
+      if (blob && navigator.clipboard && window.ClipboardItem) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          copiedImage = true;
+        } catch (_) {}
+      }
+
+      if (blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${vn}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
 
       let targetUrl = '';
       if (rawTg.startsWith('@')) {
@@ -718,13 +846,13 @@
       } else if (rawTg) {
         targetUrl = `https://t.me/${encodeURIComponent(rawTg)}`;
       } else {
-        targetUrl = `https://t.me/share/url?url=&text=${encodeURIComponent(text)}`;
+        targetUrl = 'https://web.telegram.org/';
       }
 
       window.open(targetUrl, '_blank');
-      el('msg').textContent = copied
-        ? 'Voucher copied to clipboard. Paste (Ctrl+V) in Telegram chat.'
-        : 'Opening Telegram. Copy the voucher details to send.';
+      el('msg').textContent = copiedImage
+        ? `Voucher image (${vn}.png) copied & downloaded. Paste (Ctrl+V) or attach in Telegram.`
+        : `Voucher image (${vn}.png) downloaded. Attach it in Telegram (or use Print PDF for a PDF copy).`;
       el('msg').className = 'msg ok';
     });
 
@@ -767,9 +895,9 @@
       }
 
       const gross = rows.reduce((s, r) => s + r.amount, 0);
-      const disc = Number(el('discount').value || 0);
-      const comm = Number(el('commission').value || 0);
-      const oexp = Number(el('otherExpense').value || 0);
+      const disc = parseNum(el('discount').value);
+      const comm = parseNum(el('commission').value);
+      const oexp = parseNum(el('otherExpense').value);
       const recipientAmt = gross - disc - comm - oexp;
       const voucherNo = el('voucherNo').value;
       const groupId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
