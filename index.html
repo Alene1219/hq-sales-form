@@ -79,15 +79,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
     }
     .banner-logo {
-      height: 42px;
+      height: 76px;
       width: auto;
       object-fit: contain;
       background: #fff;
       border: 1px solid #808080;
-      padding: 2px;
+      padding: 3px;
     }
     .banner-title {
       font-size: 28px;
@@ -223,7 +223,7 @@
 
     <div class="banner">
       <div class="banner-row">
-      <img id="brandLogo" src="./Keepup%20Logo.png" alt="KeepUp Logo" class="banner-logo">
+        <img id="brandLogo" src="./Keepup%20Logo.png" alt="KeepUp Logo" class="banner-logo">
         <span class="banner-title">Sales voucher</span>
       </div>
       <div style="font-size:12px;color:#444;margin-top:2px;">Voucher #: <strong id="voucherBadge">VN-1</strong></div>
@@ -446,9 +446,9 @@
   </div>
 
   <script>
-    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzrvMvhtnmBZfkYP_JtgtmqEf5ygUySAwd6zJwRvjlGKlvLaeXwVIRCKxzkHV1ACmZ0/exec';
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzrvMvhtnmBZfkYP_JtgtmqEf5ygUySAwd6zJwRvjlGKlvLaeXwVIRCKxzkHV1ACmZ0/exec'; 
     const API_TOKEN = 'W7rGmElkrqTQObtRJhoNcGxKr5IlHpzX';
-    const LOGO_DRIVE_URL = 'https://drive.google.com/uc?export=view&id=12FDs4rL8MUOBt7xpGR5C4rqk09x16HbB';
+    const LOGO_DRIVE_URL = './Keepup%20Logo.png';
     const CACHE_KEY = 'hq_opts_v1';
     const QUEUE_KEY = 'hq_queue_v1';
     const VN_KEY = 'hq_next_vn_v1';
@@ -860,14 +860,8 @@
           return;
         }
         const img = new Image();
-        img.crossOrigin = 'anonymous';
         img.onload = () => resolve(img);
-        img.onerror = () => {
-          const fallback = new Image();
-          fallback.onload = () => resolve(fallback);
-          fallback.onerror = () => resolve(null);
-          fallback.src = './Keepup Logo.png';
-        };
+        img.onerror = () => resolve(null);
         img.src = LOGO_DRIVE_URL;
       });
     }
@@ -878,7 +872,7 @@
         const rows = collectRows();
         const width = 920;
         const rowH = 34;
-        const height = 390 + rows.length * rowH;
+        const height = 410 + rows.length * rowH;
         const canvas = document.createElement('canvas');
         canvas.width = width;
         canvas.height = height;
@@ -888,21 +882,21 @@
         ctx.fillRect(0, 0, width, height);
 
         ctx.fillStyle = '#0a246a';
-        ctx.fillRect(0, 0, width, 58);
+        ctx.fillRect(0, 0, width, 74);
         if (logoImg && logoImg.naturalWidth > 0) {
           ctx.fillStyle = '#ffffff';
-          ctx.fillRect(16, 8, 46, 42);
-          ctx.drawImage(logoImg, 18, 10, 42, 38);
+          ctx.fillRect(14, 7, 76, 60);
+          ctx.drawImage(logoImg, 17, 10, 70, 54);
           ctx.fillStyle = '#ffffff';
           ctx.font = 'bold 22px Tahoma, Arial, sans-serif';
-          ctx.fillText('SALES VOUCHER', 74, 37);
+          ctx.fillText('SALES VOUCHER', 104, 45);
         } else {
           ctx.fillStyle = '#ffffff';
           ctx.font = 'bold 22px Tahoma, Arial, sans-serif';
-          ctx.fillText('SALES VOUCHER', 24, 37);
+          ctx.fillText('SALES VOUCHER', 24, 45);
         }
         ctx.font = 'bold 16px Tahoma, Arial, sans-serif';
-        ctx.fillText(el('voucherNo').value, width - 140, 36);
+        ctx.fillText(el('voucherNo').value, width - 140, 44);
 
         ctx.fillStyle = '#111111';
         ctx.font = '14px Tahoma, Arial, sans-serif';
@@ -923,10 +917,10 @@
           `Staff: ${getStaffName()}`,
           `Payment: ${payDetail}`
         ];
-        metaLeft.forEach((line, i) => ctx.fillText(line, 24, 92 + i * 24));
-        metaRight.forEach((line, i) => ctx.fillText(line, 470, 92 + i * 24));
+        metaLeft.forEach((line, i) => ctx.fillText(line, 24, 106 + i * 24));
+        metaRight.forEach((line, i) => ctx.fillText(line, 470, 106 + i * 24));
 
-        const tableTop = 198;
+        const tableTop = 212;
         ctx.fillStyle = '#ece9d8';
         ctx.fillRect(24, tableTop, width - 48, 32);
         ctx.strokeStyle = '#808080';
