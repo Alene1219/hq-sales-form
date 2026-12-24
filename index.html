@@ -73,6 +73,21 @@
       justify-content: center;
       padding: 10px 12px 6px;
       text-align: center;
+      gap: 4px;
+    }
+    .banner-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .banner-logo {
+      height: 42px;
+      width: auto;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid #808080;
+      padding: 2px;
     }
     .banner-title {
       font-size: 28px;
@@ -207,7 +222,10 @@
     </div>
 
     <div class="banner">
-      <span class="banner-title">Sales voucher</span>
+      <div class="banner-row">
+        <img id="brandLogo" src="https://drive.google.com/uc?export=view&id=12FDs4rL8MUOBt7xpGR5C4rqk09x16HbB" alt="KeepUp Logo" class="banner-logo" crossorigin="anonymous">
+        <span class="banner-title">Sales voucher</span>
+      </div>
       <div style="font-size:12px;color:#444;margin-top:2px;">Voucher #: <strong id="voucherBadge">VN-1</strong></div>
     </div>
 
@@ -430,6 +448,7 @@
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzrvMvhtnmBZfkYP_JtgtmqEf5ygUySAwd6zJwRvjlGKlvLaeXwVIRCKxzkHV1ACmZ0/exec';
     const API_TOKEN = 'W7rGmElkrqTQObtRJhoNcGxKr5IlHpzX';
+    const LOGO_DRIVE_URL = 'https://drive.google.com/uc?export=view&id=12FDs4rL8MUOBt7xpGR5C4rqk09x16HbB';
     const CACHE_KEY = 'hq_opts_v1';
     const QUEUE_KEY = 'hq_queue_v1';
     const VN_KEY = 'hq_next_vn_v1';
@@ -833,7 +852,28 @@
       return applyNameMap('staff', el('staffName').value.trim());
     }
 
-    function renderVoucherImageBlob() {
+    function loadLogoImage() {
+      return new Promise(resolve => {
+        const imgEl = el('brandLogo');
+        if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+          resolve(imgEl);
+          return;
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => {
+          const fallback = new Image();
+          fallback.onload = () => resolve(fallback);
+          fallback.onerror = () => resolve(null);
+          fallback.src = './Keepup Logo.png';
+        };
+        img.src = LOGO_DRIVE_URL;
+      });
+    }
+
+    async function renderVoucherImageBlob() {
+      const logoImg = await loadLogoImage();
       return new Promise(resolve => {
         const rows = collectRows();
         const width = 920;
@@ -848,12 +888,21 @@
         ctx.fillRect(0, 0, width, height);
 
         ctx.fillStyle = '#0a246a';
-        ctx.fillRect(0, 0, width, 54);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 22px Tahoma, Arial, sans-serif';
-        ctx.fillText('SALES VOUCHER', 24, 35);
+        ctx.fillRect(0, 0, width, 58);
+        if (logoImg && logoImg.naturalWidth > 0) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(16, 8, 46, 42);
+          ctx.drawImage(logoImg, 18, 10, 42, 38);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 22px Tahoma, Arial, sans-serif';
+          ctx.fillText('SALES VOUCHER', 74, 37);
+        } else {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 22px Tahoma, Arial, sans-serif';
+          ctx.fillText('SALES VOUCHER', 24, 37);
+        }
         ctx.font = 'bold 16px Tahoma, Arial, sans-serif';
-        ctx.fillText(el('voucherNo').value, width - 140, 34);
+        ctx.fillText(el('voucherNo').value, width - 140, 36);
 
         ctx.fillStyle = '#111111';
         ctx.font = '14px Tahoma, Arial, sans-serif';
@@ -874,10 +923,10 @@
           `Staff: ${getStaffName()}`,
           `Payment: ${payDetail}`
         ];
-        metaLeft.forEach((line, i) => ctx.fillText(line, 24, 88 + i * 24));
-        metaRight.forEach((line, i) => ctx.fillText(line, 470, 88 + i * 24));
+        metaLeft.forEach((line, i) => ctx.fillText(line, 24, 92 + i * 24));
+        metaRight.forEach((line, i) => ctx.fillText(line, 470, 92 + i * 24));
 
-        const tableTop = 195;
+        const tableTop = 198;
         ctx.fillStyle = '#ece9d8';
         ctx.fillRect(24, tableTop, width - 48, 32);
         ctx.strokeStyle = '#808080';
@@ -1196,28 +1245,19 @@
         } catch (_) {}
       }
 
-      if (blob) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${vn}.png`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      if (rawTg.startsWith('@')) {
+        window.location.href = `https://t.me/${encodeURIComponent(rawTg.slice(1))}`;
+      } else if (rawPhone) {
+        const e164 = normalizePhoneForTelegram(rawPhone).replace(/^\+/, '');
+        window.location.href = `tg://resolve?phone=${encodeURIComponent(e164)}`;
+      } else if (rawTg) {
+        window.location.href = `https://t.me/${encodeURIComponent(rawTg)}`;
       }
 
-      let targetUrl = '';
-      if (rawTg.startsWith('@')) targetUrl = `https://t.me/${encodeURIComponent(rawTg.slice(1))}`;
-      else if (rawPhone) targetUrl = `tg://resolve?phone=${encodeURIComponent(normalizePhoneForTelegram(rawPhone).replace(/^\+/, ''))}`;
-      else if (rawTg) targetUrl = `https://t.me/${encodeURIComponent(rawTg)}`;
-      else targetUrl = 'https://web.telegram.org/';
-
-      window.open(targetUrl, '_blank');
       el('msg').textContent = copiedImage
-        ? `Voucher image (${vn}.png) copied & downloaded. Paste (Ctrl+V) or attach in Telegram.`
-        : `Voucher image (${vn}.png) downloaded. Attach it in Telegram (or use Print PDF for a PDF copy).`;
-      el('msg').className = 'msg ok';
+        ? `Voucher PNG (${vn}) copied to clipboard. Open/paste directly in Telegram chat (no viewer opened).`
+        : `Could not copy PNG automatically on this browser; use Print PDF or save manually.`;
+      el('msg').className = copiedImage ? 'msg ok' : 'msg err';
     });
 
     window.addEventListener('online', () => { updateNetStatus(); syncQueue(); refreshOptions(); });
