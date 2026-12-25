@@ -86,24 +86,23 @@
       position: relative;
     }
     .logo-box {
-  width: 96px;
-  height: 62px;
-  border: 1px solid #999;
-  background: #eceae4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  color: #444;
-  overflow: hidden;
-}
-
-.logo-box img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
+      width: 96px;
+      height: 62px;
+      border: 1px solid #999;
+      background: #eceae4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #444;
+      overflow: hidden;
+    }
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
     .brand-title h1 {
       margin: 0;
       font-size: 28px;
@@ -284,8 +283,15 @@
 
     <div class="main-area">
       <div class="brand-hdr">
-        <div class="logo-box">
-          <img id="logoImg" src="keepup-logo.png" alt="KeepUp Logo" onerror="this.style.display='none'; this.parentNode.textContent='KeepUp Logo';" />
+        <div class="logo-box" id="logoBox">
+          <img
+            id="logoImg"
+            src="./Keepup%20Logo.png"
+            alt="KeepUp Logo"
+            onload="this.dataset.loaded='1'; document.getElementById('logoFallback').style.display='none';"
+            onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='inline';"
+          />
+          <span id="logoFallback" style="display:none;">KeepUp Logo</span>
         </div>
         <div class="brand-title">
           <h1>Sales voucher</h1>
