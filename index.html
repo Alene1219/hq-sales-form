@@ -75,12 +75,7 @@
       text-align: center;
       gap: 4px;
     }
-    .banner-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-    }
+    .banner-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
     .banner-logo {
       height: 76px;
       width: auto;
@@ -89,12 +84,7 @@
       border: 1px solid #808080;
       padding: 3px;
     }
-    .banner-title {
-      font-size: 28px;
-      font-weight: bold;
-      color: #0a246a;
-      letter-spacing: 0.6px;
-    }
+    .banner-title { font-size: 28px; font-weight: bold; color: #0a246a; letter-spacing: 0.6px; }
     .top-grid {
       display: grid;
       grid-template-columns: 1.3fr 1.15fr 0.78fr;
@@ -131,12 +121,7 @@
       font-size: 11px;
       cursor: pointer;
     }
-    .tab.active {
-      background: #f5f4f0;
-      font-weight: bold;
-      position: relative;
-      top: 1px;
-    }
+    .tab.active { background: #f5f4f0; font-weight: bold; position: relative; top: 1px; }
     .grid-wrap { margin: 0 10px; border: 1px solid #808080; background: #fff; overflow-x: auto; }
     table.ledger { width: 100%; border-collapse: collapse; min-width: 820px; }
     table.ledger th {
@@ -183,7 +168,6 @@
     .err { color: #c5221f; }
     .big-total { font-size: 18px; font-weight: bold; text-align: right; margin-top: 4px; color: #0a246a; }
 
-    /* Settings View */
     .settings-wrap { padding: 10px; display: grid; gap: 10px; }
     .settings-subtabs { display: flex; flex-wrap: wrap; gap: 4px; }
     .settings-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; }
@@ -234,7 +218,6 @@
       <div class="tab" id="tabSettings">Settings / ቅንብር</div>
     </div>
 
-    <!-- VOUCHER VIEW -->
     <form id="saleForm" novalidate>
       <div class="top-grid">
         <div class="panel">
@@ -364,7 +347,6 @@
       </div>
     </form>
 
-    <!-- SETTINGS VIEW -->
     <div id="settingsView" class="settings-wrap hidden">
       <div class="panel">
         <div class="settings-subtabs">
@@ -387,10 +369,7 @@
           <div style="max-height:320px;overflow:auto;border:1px solid #c0c0c0;">
             <table class="list-table">
               <thead>
-                <tr>
-                  <th>Name</th>
-                  <th style="width:150px;">Actions</th>
-                </tr>
+                <tr><th>Name</th><th style="width:150px;">Actions</th></tr>
               </thead>
               <tbody id="listTableBody"></tbody>
             </table>
@@ -405,10 +384,7 @@
           <div style="max-height:240px;overflow:auto;border:1px solid #c0c0c0;">
             <table class="list-table">
               <thead>
-                <tr>
-                  <th>Hidden Name</th>
-                  <th style="width:80px;">Restore</th>
-                </tr>
+                <tr><th>Hidden Name</th><th style="width:80px;">Restore</th></tr>
               </thead>
               <tbody id="hiddenTableBody"></tbody>
             </table>
@@ -446,7 +422,7 @@
   </div>
 
   <script>
-    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzrvMvhtnmBZfkYP_JtgtmqEf5ygUySAwd6zJwRvjlGKlvLaeXwVIRCKxzkHV1ACmZ0/exec';
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwzZS24kyyMfr_NKUvfAtWRcXC1TL7VPmSkvzkVt1LQd2B4nc-C-Y1N7ESmM1vOGbiI/exec';
     const API_TOKEN = 'W7rGmElkrqTQObtRJhoNcGxKr5IlHpzX';
     const LOGO_DRIVE_URL = './Keepup%20Logo.png';
     const CACHE_KEY = 'hq_opts_v1';
@@ -643,11 +619,8 @@
       list.forEach(entry => opts.push(`<option value="${escapeHtml(entry.raw)}">${escapeHtml(entry.label)}</option>`));
       opts.push('<option value="__OTHER__">Other / አዲስ ደንበኛ</option>');
       el('customerSelect').innerHTML = opts.join('');
-      if (prev && Array.from(el('customerSelect').options).some(o => o.value === prev)) {
-        el('customerSelect').value = prev;
-      } else {
-        el('customerSelect').value = '';
-      }
+      if (prev && Array.from(el('customerSelect').options).some(o => o.value === prev)) el('customerSelect').value = prev;
+      else el('customerSelect').value = '';
       updateCustomerId();
     }
 
@@ -658,11 +631,8 @@
       list.forEach(entry => opts.push(`<option value="${escapeHtml(entry.raw)}">${escapeHtml(entry.label)}</option>`));
       opts.push('<option value="Other">Other / አዲስ ሰራተኛ</option>');
       el('staffName').innerHTML = opts.join('');
-      if (prev && Array.from(el('staffName').options).some(o => o.value === prev)) {
-        el('staffName').value = prev;
-      } else {
-        el('staffName').value = '';
-      }
+      if (prev && Array.from(el('staffName').options).some(o => o.value === prev)) el('staffName').value = prev;
+      else el('staffName').value = '';
     }
 
     function populateWarehouseSelect() {
@@ -672,11 +642,8 @@
       list.forEach(entry => opts.push(`<option value="${escapeHtml(entry.raw)}">${escapeHtml(entry.label)}</option>`));
       opts.push('<option value="Other">Other / አዲስ መጋዘን</option>');
       el('warehouse').innerHTML = opts.join('');
-      if (prev && Array.from(el('warehouse').options).some(o => o.value === prev)) {
-        el('warehouse').value = prev;
-      } else {
-        el('warehouse').value = '';
-      }
+      if (prev && Array.from(el('warehouse').options).some(o => o.value === prev)) el('warehouse').value = prev;
+      else el('warehouse').value = '';
     }
 
     function populatePaymentSelect() {
@@ -685,11 +652,8 @@
       const opts = ['<option value="">-- Select Payment / ክፍያ ይምረጡ --</option>'];
       arr.forEach(v => opts.push(`<option value="${escapeHtml(v)}">${escapeHtml(PAYMENT_LABELS[v] || v)}</option>`));
       el('paymentType').innerHTML = opts.join('');
-      if (prev && Array.from(el('paymentType').options).some(o => o.value === prev)) {
-        el('paymentType').value = prev;
-      } else {
-        el('paymentType').value = '';
-      }
+      if (prev && Array.from(el('paymentType').options).some(o => o.value === prev)) el('paymentType').value = prev;
+      else el('paymentType').value = '';
     }
 
     function populateRowSelects(tr) {
@@ -739,16 +703,11 @@
     }
 
     function toggleConditionalFields() {
-      const wh = el('warehouse').value;
-      el('otherWarehouseWrap').classList.toggle('hidden', wh !== 'Other');
-
+      el('otherWarehouseWrap').classList.toggle('hidden', el('warehouse').value !== 'Other');
       const pay = el('paymentType').value;
-      const isBank = pay === 'Bank Transfer';
-      const isCash = pay === 'Cash';
-      el('bankWrap').classList.toggle('hidden', !isBank);
-      el('cashWrap').classList.toggle('hidden', !isCash);
-      el('otherBankWrap').classList.toggle('hidden', !(isBank && el('bankName').value === 'Other'));
-
+      el('bankWrap').classList.toggle('hidden', pay !== 'Bank Transfer');
+      el('cashWrap').classList.toggle('hidden', pay !== 'Cash');
+      el('otherBankWrap').classList.toggle('hidden', !(pay === 'Bank Transfer' && el('bankName').value === 'Other'));
       el('otherStaffWrap').classList.toggle('hidden', el('staffName').value !== 'Other');
     }
 
@@ -761,11 +720,8 @@
     function calcTotals() {
       let gross = 0;
       Array.from(el('itemsBody').querySelectorAll('tr')).forEach(tr => {
-        const unit = tr.querySelector('.row-unit').value;
-        const isCTN = unit === 'CTN';
-        const qty = isCTN
-          ? parseNum(tr.querySelector('.row-ctn').value)
-          : parseNum(tr.querySelector('.row-qty').value);
+        const isCTN = tr.querySelector('.row-unit').value === 'CTN';
+        const qty = isCTN ? parseNum(tr.querySelector('.row-ctn').value) : parseNum(tr.querySelector('.row-qty').value);
         const price = parseNum(tr.querySelector('.row-price').value);
         const amt = qty * price;
         tr.querySelector('.row-amt').textContent = fmtNum(amt, 2);
@@ -775,13 +731,11 @@
       const discount = parseNum(el('discount').value);
       const commission = parseNum(el('commission').value);
       const otherExp = parseNum(el('otherExpense').value);
-      const recipientAmt = gross - discount - commission - otherExp;
-
       el('displayGross').textContent = fmtNum(gross, 2);
       el('displayDiscount').textContent = fmtNum(discount, 2);
       el('displayComm').textContent = fmtNum(commission, 2);
       el('displayOtherExp').textContent = fmtNum(otherExp, 2);
-      el('displayRecipientAmt').textContent = fmtNum(recipientAmt, 2);
+      el('displayRecipientAmt').textContent = fmtNum(gross - discount - commission - otherExp, 2);
     }
 
     function addLedgerRow() {
@@ -870,17 +824,13 @@
 
     function buildEntriesFromForm() {
       const custSel = el('customerSelect').value;
-      const customer = custSel === '__OTHER__'
-        ? el('otherCustomer').value.trim()
-        : applyNameMap('customers', custSel);
+      const customer = custSel === '__OTHER__' ? el('otherCustomer').value.trim() : applyNameMap('customers', custSel);
       const customerId = custSel === '__OTHER__' ? makeCustomerId(customer) : (el('customerId').value || makeCustomerId(customer));
       const customerPhone = el('customerPhone').value.trim();
       const customerTelegram = el('customerTelegram').value.trim();
 
       const whSel = el('warehouse').value;
-      const warehouse = whSel === 'Other'
-        ? el('otherWarehouse').value.trim()
-        : applyNameMap('warehouses', whSel);
+      const warehouse = whSel === 'Other' ? el('otherWarehouse').value.trim() : applyNameMap('warehouses', whSel);
 
       const saleDate = el('saleDate').value;
       const paymentType = el('paymentType').value;
@@ -891,9 +841,7 @@
       const recipientName = paymentType === 'Cash' ? el('recipientName').value.trim() : '';
 
       const staffSel = el('staffName').value;
-      const staffName = staffSel === 'Other'
-        ? el('otherStaffName').value.trim()
-        : applyNameMap('staff', staffSel);
+      const staffName = staffSel === 'Other' ? el('otherStaffName').value.trim() : applyNameMap('staff', staffSel);
 
       const discount = parseNum(el('discount').value);
       const commission = parseNum(el('commission').value);
@@ -906,13 +854,9 @@
 
       rows.forEach((tr, idx) => {
         const itemSel = tr.querySelector('.row-item').value;
-        const item = itemSel === '__NEW__'
-          ? tr.querySelector('.row-new-item').value.trim()
-          : applyNameMap('items', itemSel);
+        const item = itemSel === '__NEW__' ? tr.querySelector('.row-new-item').value.trim() : applyNameMap('items', itemSel);
         const unitSel = tr.querySelector('.row-unit').value;
-        const unit = unitSel === '__NEW__'
-          ? tr.querySelector('.row-new-unit').value.trim()
-          : applyNameMap('units', unitSel);
+        const unit = unitSel === '__NEW__' ? tr.querySelector('.row-new-unit').value.trim() : applyNameMap('units', unitSel);
         const isCTN = unit === 'CTN';
         const ctnCount = isCTN ? parseNum(tr.querySelector('.row-ctn').value) : '';
         const boxCount = isCTN ? parseNum(tr.querySelector('.row-box').value) : '';
@@ -924,29 +868,13 @@
 
         entries.push({
           clientTxId: `${baseTxId}-${idx + 1}`,
-          saleDate,
-          voucherNo,
-          warehouse,
-          customerId,
-          customer,
-          customerPhone,
-          customerTelegram,
-          item,
-          unit,
-          ctnCount,
-          boxCount,
-          qty,
-          unitPrice,
-          gross,
+          saleDate, voucherNo, warehouse, customerId, customer, customerPhone, customerTelegram,
+          item, unit, ctnCount, boxCount, qty, unitPrice, gross,
           discount: idx === 0 ? discount : 0,
           commission: idx === 0 ? commission : 0,
           otherExpense: idx === 0 ? otherExpense : 0,
           recipientAmount: idx === 0 ? (gross - discount - commission - otherExpense) : gross,
-          paymentType,
-          bankName,
-          accountHolder,
-          recipientName,
-          staffName
+          paymentType, bankName, accountHolder, recipientName, staffName
         });
       });
 
@@ -977,14 +905,8 @@
 
     async function syncQueue() {
       const queue = getQueue();
-      if (!queue.length) {
-        setMsg('Queue is empty.', 'ok');
-        return;
-      }
-      if (!navigator.onLine) {
-        setMsg('Offline — entries remain in queue.', 'err');
-        return;
-      }
+      if (!queue.length) { setMsg('Queue is empty.', 'ok'); return; }
+      if (!navigator.onLine) { setMsg('Offline — entries remain in queue.', 'err'); return; }
 
       setMsg('Syncing queue...', '');
       try {
@@ -1007,9 +929,9 @@
           syncVoucherBadge();
         }
         if (data.errors && data.errors.length) {
-          setMsg(`Synced ${synced.size}, ${data.errors.length} error(s).`, 'err');
+          setMsg(`Synced ${synced.size}, ${data.errors.length} error(s): ${data.errors[0].error}`, 'err');
         } else {
-          setMsg(`Synced ${synced.size} entry(ies) to ${queue[0]?.warehouse || 'workbook'}.`, 'ok');
+          setMsg(`Synced ${synced.size} entry(ies) successfully.`, 'ok');
         }
       } catch (err) {
         setMsg('Network sync failed: ' + err.message, 'err');
@@ -1122,43 +1044,27 @@
         const phone = normalizePhoneForTelegram(el('customerPhone').value);
         const tg = el('customerTelegram').value.trim().replace(/^@/, '');
         const target = tg ? `https://t.me/${encodeURIComponent(tg)}` : (phone ? `https://t.me/${encodeURIComponent(phone)}` : '');
-        if (!target) {
-          setMsg('Enter a Telegram username or phone number first.', 'err');
-          return;
-        }
+        if (!target) { setMsg('Enter a Telegram username or phone number first.', 'err'); return; }
         window.open(target, '_blank', 'noopener');
       });
 
       el('customerSelect').addEventListener('change', updateCustomerId);
       el('otherCustomer').addEventListener('input', updateCustomerId);
-      el('warehouse').addEventListener('change', () => {
-        toggleConditionalFields();
-        fetchServerOptions();
-      });
+      el('warehouse').addEventListener('change', () => { toggleConditionalFields(); fetchServerOptions(); });
       el('paymentType').addEventListener('change', toggleConditionalFields);
       el('bankName').addEventListener('change', toggleConditionalFields);
       el('staffName').addEventListener('change', toggleConditionalFields);
 
       ['discount', 'commission', 'otherExpense'].forEach(id => {
-        el(id).addEventListener('input', () => {
-          formatInputWithCommas(el(id), null);
-          calcTotals();
-        });
-        el(id).addEventListener('blur', () => {
-          formatInputWithCommas(el(id), 2);
-          calcTotals();
-        });
+        el(id).addEventListener('input', () => { formatInputWithCommas(el(id), null); calcTotals(); });
+        el(id).addEventListener('blur', () => { formatInputWithCommas(el(id), 2); calcTotals(); });
       });
 
       el('saveBtn').addEventListener('click', async () => {
         const entries = buildEntriesFromForm();
         const err = validateEntries(entries);
-        if (err) {
-          setMsg(err, 'err');
-          return;
-        }
-        const q = getQueue().concat(entries);
-        setQueue(q);
+        if (err) { setMsg(err, 'err'); return; }
+        setQueue(getQueue().concat(entries));
         getNextVoucherNo(true);
         setMsg(`Saved ${entries.length} row(s) to queue for ${entries[0].warehouse}.`, 'ok');
         await syncQueue();
